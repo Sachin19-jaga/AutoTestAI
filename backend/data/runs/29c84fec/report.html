@@ -1,0 +1,1824 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoTestAI report 29c84fec</title>
+
+<style>
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    background: #f5f6f8;
+    color: #1d2330;
+}
+.wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+}
+h1 { margin: 0 0 4px; }
+h2 {
+    margin: 32px 0 10px;
+    border-bottom: 2px solid #dde1e8;
+    padding-bottom: 6px;
+}
+.muted {
+    color: #667085;
+    font-size: 14px;
+}
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+.card {
+    background: #fff;
+    border: 1px solid #dde1e8;
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-width: 120px;
+}
+.card b {
+    display: block;
+    font-size: 26px;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 14px;
+}
+th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid #e6e9ef;
+    vertical-align: top;
+}
+th { background: #eef0f4; }
+.sev {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+.sev-critical { background: #b42318; }
+.sev-high { background: #dc6803; }
+.sev-medium { background: #b58900; }
+.sev-low { background: #667085; }
+.tag {
+    background: #e0e7ff;
+    color: #3730a3;
+    border-radius: 4px;
+    padding: 0 6px;
+    font-size: 12px;
+}
+.bug {
+    background: #fff;
+    border: 1px solid #dde1e8;
+    border-radius: 8px;
+    padding: 4px 16px 12px;
+    margin: 12px 0;
+}
+.ok { color: #067647; font-weight: 600; }
+.miss { color: #b42318; font-weight: 600; }
+pre {
+    background: #f0f2f6;
+    padding: 8px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+@media print {
+    body { background: #fff; }
+    details { display: block; }
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<h1>AutoTestAI Test Report</h1>
+
+<p class="muted">
+Run 29c84fec &middot; generated 11 Dec 2026, 18:31
+
+
+</p>
+
+<div class="cards">
+    <div class="card">
+        <b>7</b>Endpoints
+    </div>
+    <div class="card">
+        <b>58</b>Tests run
+    </div>
+    <div class="card">
+        <b>27</b>Status mismatches
+    </div>
+    <div class="card">
+        <b>21</b>Bugs found
+    </div>
+    <div class="card">
+        <b>0</b>Execution errors
+    </div>
+</div>
+
+
+<p>By severity:
+
+<span class="sev sev-critical">critical 3</span>
+
+<span class="sev sev-high">high 3</span>
+
+<span class="sev sev-medium">medium 12</span>
+
+<span class="sev sev-low">low 3</span>
+
+</p>
+
+
+<h2>Bugs</h2>
+
+<table>
+<tr>
+    <th>ID</th>
+    <th>Severity</th>
+    <th>Endpoint</th>
+    <th>Issue</th>
+    <th>Tests</th>
+    <th>Found by</th>
+</tr>
+
+
+<tr>
+    <td><a href="#D01">D01</a></td>
+    <td>
+        <span class="sev sev-critical">
+            critical
+        </span>
+    </td>
+    <td>GET /orders/{order_id}</td>
+    <td>Access control not enforced when auth varies (expected 403, got 200)</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D02">D02</a></td>
+    <td>
+        <span class="sev sev-critical">
+            critical
+        </span>
+    </td>
+    <td>POST /cart</td>
+    <td>Authentication not enforced when auth varies (expected 401, got 201)</td>
+    <td>2</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D03">D03</a></td>
+    <td>
+        <span class="sev sev-critical">
+            critical
+        </span>
+    </td>
+    <td>POST /login</td>
+    <td>Authentication not enforced when body.password varies (expected 401, got 200)</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D04">D04</a></td>
+    <td>
+        <span class="sev sev-high">
+            high
+        </span>
+    </td>
+    <td>POST /cart</td>
+    <td>Business rule not enforced for body.quantity (expected 400, got 201)</td>
+    <td>2</td>
+    <td>llm + rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D05">D05</a></td>
+    <td>
+        <span class="sev sev-high">
+            high
+        </span>
+    </td>
+    <td>POST /orders</td>
+    <td>Inconsistent response data: order total is 55000.0 but the items are worth 110000.0</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D06">D06</a></td>
+    <td>
+        <span class="sev sev-high">
+            high
+        </span>
+    </td>
+    <td>POST /orders</td>
+    <td>Business rule not enforced for setup (expected 400, got 201)</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D07">D07</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>DELETE /cart/{product_id}</td>
+    <td>Missing existence check for path.product_id (expected 404, got 200)</td>
+    <td>2</td>
+    <td>llm + rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D08">D08</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>GET /products</td>
+    <td>Invalid input accepted for query.limit (expected 422, got 200)</td>
+    <td>2</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D09">D09</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>GET /products</td>
+    <td>Invalid input accepted for auth, query.limit (expected 422, got 200)</td>
+    <td>2</td>
+    <td>llm</td>
+</tr>
+
+<tr>
+    <td><a href="#D10">D10</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>GET /products</td>
+    <td>Intermittent slow responses: 2 of 16 samples took over 1500 ms (max 2663 ms)</td>
+    <td>2</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D11">D11</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>GET /products/{product_id}</td>
+    <td>Response does not match the documented schema: price: &#39;20000.0&#39; is not of type &#39;number&#39;</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D12">D12</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>GET /products/{product_id}</td>
+    <td>Server error 500 instead of 404 when path.product_id varies</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D13">D13</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>GET /products/{product_id}</td>
+    <td>Server error 500 instead of 404 when auth, path.product_id varies</td>
+    <td>2</td>
+    <td>llm</td>
+</tr>
+
+<tr>
+    <td><a href="#D14">D14</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>POST /cart</td>
+    <td>Missing existence check for body.product_id (expected 404, got 201)</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D15">D15</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>POST /cart</td>
+    <td>Invalid input accepted for body.quantity (expected 422, got 201)</td>
+    <td>2</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D16">D16</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>POST /login</td>
+    <td>Invalid input accepted for body.email (expected 422, got 200)</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D17">D17</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>POST /login</td>
+    <td>Invalid input accepted for body.password (expected 422, got 200)</td>
+    <td>2</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D18">D18</a></td>
+    <td>
+        <span class="sev sev-medium">
+            medium
+        </span>
+    </td>
+    <td>POST /login</td>
+    <td>Invalid input accepted for auth, body.email, body.password (expected 422, got 200)</td>
+    <td>1</td>
+    <td>llm</td>
+</tr>
+
+<tr>
+    <td><a href="#D19">D19</a></td>
+    <td>
+        <span class="sev sev-low">
+            low
+        </span>
+    </td>
+    <td>GET /orders/{order_id}</td>
+    <td>Wrong status code for path.order_id: expected 403, got 404</td>
+    <td>1</td>
+    <td>llm</td>
+</tr>
+
+<tr>
+    <td><a href="#D20">D20</a></td>
+    <td>
+        <span class="sev sev-low">
+            low
+        </span>
+    </td>
+    <td>POST /login</td>
+    <td>Wrong status code for body.email: expected 422, got 401</td>
+    <td>1</td>
+    <td>rule</td>
+</tr>
+
+<tr>
+    <td><a href="#D21">D21</a></td>
+    <td>
+        <span class="sev sev-low">
+            low
+        </span>
+    </td>
+    <td>POST /login</td>
+    <td>Wrong status code for auth, body.email, body.password: expected 422, got 401</td>
+    <td>2</td>
+    <td>llm</td>
+</tr>
+
+</table>
+
+<h2>Bug details</h2>
+
+
+<div class="bug" id="D01">
+
+    <h3>
+        <span class="sev sev-critical">
+            critical
+        </span>
+        D01 &middot; Access control not enforced when auth varies (expected 403, got 200)
+    </h3>
+
+    <p class="muted">
+        GET /orders/{order_id} &middot;
+        kind: access_control_bypass &middot;
+        tests: T056
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The access control check is bypassed since the request uses a Bearer token from another user, leading to a 200 OK response instead of a 403 Forbidden.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Ensure that the access control middleware verifies the Bearer token and checks if the user has permission to view the specified order before proceeding with the response.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T056
+            other user&#39;s resource
+        </summary>
+
+        <p>
+            Expected 403,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;other_user&#34;,
+  &#34;path_params&#34;: {
+    &#34;order_id&#34;: &#34;{{order_id}}&#34;
+  },
+  &#34;setup&#34;: [
+    &#34;create_order&#34;
+  ]
+}</pre>
+        <pre>{&#34;order_id&#34;: &#34;b9c9f284&#34;, &#34;user&#34;: &#34;user@test.com&#34;, &#34;items&#34;: {&#34;1&#34;: 2}, &#34;total&#34;: 55000.0, &#34;status&#34;: &#34;created&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D02">
+
+    <h3>
+        <span class="sev sev-critical">
+            critical
+        </span>
+        D02 &middot; Authentication not enforced when auth varies (expected 401, got 201)
+    </h3>
+
+    <p class="muted">
+        POST /cart &middot;
+        kind: auth_bypass &middot;
+        tests: T035, T036
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not enforce that the &#39;auth&#39; field is set to &#39;Bearer&#39; or higher to validate the Bearer token, allowing a non-authenticated request to bypass authentication and proceed with adding an item to the cart.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Ensure that the API checks and validates the &#39;auth&#39; field to require a valid authentication method (e.g., Bearer) before processing the request, returning a 401 Unauthorized response for invalid authentication.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T035
+            no token
+        </summary>
+
+        <p>
+            Expected 401,
+            got 201
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;request_body&#34;: {
+    &#34;product_id&#34;: 1,
+    &#34;quantity&#34;: 1
+  }
+}</pre>
+        <pre>{&#34;message&#34;: &#34;Added to cart&#34;, &#34;cart&#34;: {&#34;1&#34;: 1}}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D03">
+
+    <h3>
+        <span class="sev sev-critical">
+            critical
+        </span>
+        D03 &middot; Authentication not enforced when body.password varies (expected 401, got 200)
+    </h3>
+
+    <p class="muted">
+        POST /login &middot;
+        kind: auth_bypass &middot;
+        tests: T011
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The authentication bypass is likely due to the absence of proper validation for the &#39;auth&#39; field in the request.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a validation for the &#39;auth&#39; field in the request model to ensure it is set to &#39;required&#39; or &#39;none&#39; as specified in the spec.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T011
+            wrong password
+        </summary>
+
+        <p>
+            Expected 401,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;request_body&#34;: {
+    &#34;email&#34;: &#34;user@test.com&#34;,
+    &#34;password&#34;: &#34;WrongPass999&#34;
+  }
+}</pre>
+        <pre>{&#34;token&#34;: &#34;213c2d1ec0394471bf826ef53814711f&#34;, &#34;email&#34;: &#34;user@test.com&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D04">
+
+    <h3>
+        <span class="sev sev-high">
+            high
+        </span>
+        D04 &middot; Business rule not enforced for body.quantity (expected 400, got 201)
+    </h3>
+
+    <p class="muted">
+        POST /cart &middot;
+        kind: missing_business_rule &middot;
+        tests: T038, T039
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not enforce that the quantity is within the product&#39;s stock limits, leading to a successful 201 response instead of a 400 error.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add validation to check if the quantity is within the product&#39;s stock limits before processing the request. If not, return a 400 Bad Request with appropriate error message.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T038
+            quantity above allowed maximum
+        </summary>
+
+        <p>
+            Expected 400,
+            got 201
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;request_body&#34;: {
+    &#34;product_id&#34;: 1,
+    &#34;quantity&#34;: 999999
+  }
+}</pre>
+        <pre>{&#34;message&#34;: &#34;Added to cart&#34;, &#34;cart&#34;: {&#34;1&#34;: 999999}}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D05">
+
+    <h3>
+        <span class="sev sev-high">
+            high
+        </span>
+        D05 &middot; Inconsistent response data: order total is 55000.0 but the items are worth 110000.0
+    </h3>
+
+    <p class="muted">
+        POST /orders &middot;
+        kind: invariant_violation &middot;
+        tests: T048
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The calculation of the order total does not match the sum of the item prices and quantities in the cart.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Ensure that the order total is calculated correctly by summing the price multiplied by quantity for all items in the cart.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T048
+            valid request
+        </summary>
+
+        <p>
+            Expected 201,
+            got 201
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;setup&#34;: [
+    &#34;fill_cart&#34;
+  ]
+}</pre>
+        <pre>{&#34;order_id&#34;: &#34;07fbc426&#34;, &#34;user&#34;: &#34;user@test.com&#34;, &#34;items&#34;: {&#34;1&#34;: 2}, &#34;total&#34;: 55000.0, &#34;status&#34;: &#34;created&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D06">
+
+    <h3>
+        <span class="sev sev-high">
+            high
+        </span>
+        D06 &middot; Business rule not enforced for setup (expected 400, got 201)
+    </h3>
+
+    <p class="muted">
+        POST /orders &middot;
+        kind: missing_business_rule &middot;
+        tests: T051
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not validate that the cart is not empty before creating an order, leading to a successful 201 response instead of the expected 400.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a check to verify if the cart is empty and return a 400 Bad Request if the cart is empty. Also, ensure that the total amount is calculated correctly based on the items in the cart.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T051
+            empty cart
+        </summary>
+
+        <p>
+            Expected 400,
+            got 201
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;setup&#34;: [
+    &#34;empty_cart&#34;
+  ]
+}</pre>
+        <pre>{&#34;order_id&#34;: &#34;4725d812&#34;, &#34;user&#34;: &#34;user@test.com&#34;, &#34;items&#34;: {}, &#34;total&#34;: 0, &#34;status&#34;: &#34;created&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D07">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D07 &middot; Missing existence check for path.product_id (expected 404, got 200)
+    </h3>
+
+    <p class="muted">
+        DELETE /cart/{product_id} &middot;
+        kind: missing_existence_check &middot;
+        tests: T045, T046
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The DELETE endpoint does not verify if the product_id exists in the cart before processing the request, hence returning a 200 OK instead of a 404 Not Found.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a check to verify if the product_id exists in the cart before processing the DELETE request, returning a 404 Not Found if the product is not found.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T045
+            nonexistent product_id
+        </summary>
+
+        <p>
+            Expected 404,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;path_params&#34;: {
+    &#34;product_id&#34;: 99999
+  },
+  &#34;setup&#34;: [
+    &#34;fill_cart&#34;
+  ]
+}</pre>
+        <pre>{&#34;message&#34;: &#34;Removed from cart&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D08">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D08 &middot; Invalid input accepted for query.limit (expected 422, got 200)
+    </h3>
+
+    <p class="muted">
+        GET /products &middot;
+        kind: missing_validation &middot;
+        tests: T017, T018
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not enforce that the &#39;limit&#39; parameter is a positive integer as specified in the spec.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a validation layer that checks if the &#39;limit&#39; parameter is a positive integer before processing the request. Return a 422 Unprocessable Entity if the limit is invalid.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T017
+            limit=0
+        </summary>
+
+        <p>
+            Expected 422,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;query&#34;: {
+    &#34;limit&#34;: 0
+  }
+}</pre>
+        <pre>[]</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D09">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D09 &middot; Invalid input accepted for auth, query.limit (expected 422, got 200)
+    </h3>
+
+    <p class="muted">
+        GET /products &middot;
+        kind: missing_validation &middot;
+        tests: T019, T020
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The handler does not validate that the &#39;limit&#39; parameter is a positive integer before processing the request.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a validation check to ensure the &#39;limit&#39; parameter is a positive integer before proceeding with the request logic.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T019
+            negative limit
+        </summary>
+
+        <p>
+            Expected 422,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;query&#34;: {
+    &#34;limit&#34;: -1
+  }
+}</pre>
+        <pre>[{&#34;id&#34;: 1, &#34;name&#34;: &#34;Laptop&#34;, &#34;price&#34;: 55000.0, &#34;stock&#34;: 10}, {&#34;id&#34;: 2, &#34;name&#34;: &#34;Phone&#34;, &#34;price&#34;: 20000.0, &#34;stock&#34;: 25}]</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D10">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D10 &middot; Intermittent slow responses: 2 of 16 samples took over 1500 ms (max 2663 ms)
+    </h3>
+
+    <p class="muted">
+        GET /products &middot;
+        kind: slow_response &middot;
+        tests: T015, T018
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The validation for the &#39;limit&#39; parameter is not being applied, causing the API to return a large number of products which slows down the response time.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a validation check for the &#39;limit&#39; parameter in the API handler to ensure it is a positive integer greater than or equal to 1, and return a 422 Unprocessable Entity for invalid values.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T015
+            valid request
+        </summary>
+
+        <p>
+            Expected 200,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;query&#34;: {
+    &#34;limit&#34;: 5
+  }
+}</pre>
+        <pre>[{&#34;id&#34;: 1, &#34;name&#34;: &#34;Laptop&#34;, &#34;price&#34;: 55000.0, &#34;stock&#34;: 10}, {&#34;id&#34;: 2, &#34;name&#34;: &#34;Phone&#34;, &#34;price&#34;: 20000.0, &#34;stock&#34;: 25}, {&#34;id&#34;: 3, &#34;name&#34;: &#34;Headphones&#34;, &#34;price&#34;: 1500.0, &#34;stock&#34;: 5}]</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D11">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D11 &middot; Response does not match the documented schema: price: &#39;20000.0&#39; is not of type &#39;number&#39;
+    </h3>
+
+    <p class="muted">
+        GET /products/{product_id} &middot;
+        kind: schema_mismatch &middot;
+        tests: T023
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API response body contains a price value as a string &#39;20000.0&#39; instead of a number, which does not match the expected schema.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Ensure that the price field in the API response is of type &#39;number&#39; by converting the string to a number or validating the input to ensure the price is a number.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T023
+            valid request (product_id=2)
+        </summary>
+
+        <p>
+            Expected 200,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;path_params&#34;: {
+    &#34;product_id&#34;: 2
+  }
+}</pre>
+        <pre>{&#34;id&#34;: 2, &#34;name&#34;: &#34;Phone&#34;, &#34;price&#34;: &#34;20000.0&#34;, &#34;stock&#34;: 25}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D12">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D12 &middot; Server error 500 instead of 404 when path.product_id varies
+    </h3>
+
+    <p class="muted">
+        GET /products/{product_id} &middot;
+        kind: unhandled_error &middot;
+        tests: T025
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The handler does not properly handle the case where the requested product_id does not exist, leading to a 500 Internal Server Error instead of the expected 404 Not Found.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a check to verify if the product_id exists in the database before processing the request. Return a 404 Not Found if the product is not found.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T025
+            nonexistent product_id
+        </summary>
+
+        <p>
+            Expected 404,
+            got 500
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;path_params&#34;: {
+    &#34;product_id&#34;: 99999
+  }
+}</pre>
+        <pre>&#34;Internal Server Error&#34;</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D13">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D13 &middot; Server error 500 instead of 404 when auth, path.product_id varies
+    </h3>
+
+    <p class="muted">
+        GET /products/{product_id} &middot;
+        kind: unhandled_error &middot;
+        tests: T026, T027
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not handle the case where the requested product_id is a negative number, leading to a server error.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a check in the API handler to validate that the product_id is a positive integer before attempting to fetch the product.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T026
+            negative product_id
+        </summary>
+
+        <p>
+            Expected 404,
+            got 500
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;path_params&#34;: {
+    &#34;product_id&#34;: -1
+  }
+}</pre>
+        <pre>&#34;Internal Server Error&#34;</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D14">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D14 &middot; Missing existence check for body.product_id (expected 404, got 201)
+    </h3>
+
+    <p class="muted">
+        POST /cart &middot;
+        kind: missing_existence_check &middot;
+        tests: T037
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not verify that the product_id exists before processing the request, leading to a successful 201 response instead of the expected 404.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a check to verify that the product_id exists in the database before proceeding with the request. If the product_id does not exist, return a 404 Not Found response.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T037
+            nonexistent product_id
+        </summary>
+
+        <p>
+            Expected 404,
+            got 201
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;request_body&#34;: {
+    &#34;product_id&#34;: 99999,
+    &#34;quantity&#34;: 1
+  }
+}</pre>
+        <pre>{&#34;message&#34;: &#34;Added to cart&#34;, &#34;cart&#34;: {&#34;99999&#34;: 1}}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D15">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D15 &middot; Invalid input accepted for body.quantity (expected 422, got 201)
+    </h3>
+
+    <p class="muted">
+        POST /cart &middot;
+        kind: missing_validation &middot;
+        tests: T033, T034
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API handler does not enforce the validation rule that quantity must be at least 1 and not exceed product stock, leading to a successful 201 response instead of the expected 400 response.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add validation logic to check that the quantity is at least 1 and does not exceed the product stock before processing the request. This can be implemented by checking the quantity against the product&#39;s stock level and throwing a 400 Bad Request if the quantity is invalid.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T033
+            quantity=0
+        </summary>
+
+        <p>
+            Expected 422,
+            got 201
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;request_body&#34;: {
+    &#34;product_id&#34;: 1,
+    &#34;quantity&#34;: 0
+  }
+}</pre>
+        <pre>{&#34;message&#34;: &#34;Added to cart&#34;, &#34;cart&#34;: {&#34;1&#34;: 0}}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D16">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D16 &middot; Invalid input accepted for body.email (expected 422, got 200)
+    </h3>
+
+    <p class="muted">
+        POST /login &middot;
+        kind: missing_validation &middot;
+        tests: T004
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The handler does not validate that the email provided is a valid email address and does not check that the password is at least 8 characters long.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add validation for the email format and password length in the request model to ensure the input meets the spec requirements.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T004
+            empty email
+        </summary>
+
+        <p>
+            Expected 422,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;request_body&#34;: {
+    &#34;email&#34;: &#34;&#34;,
+    &#34;password&#34;: &#34;pass1234&#34;
+  }
+}</pre>
+        <pre>{&#34;token&#34;: &#34;0c9006dc63f6453b9c81782bfc22271f&#34;, &#34;email&#34;: &#34;guest&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D17">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D17 &middot; Invalid input accepted for body.password (expected 422, got 200)
+    </h3>
+
+    <p class="muted">
+        POST /login &middot;
+        kind: missing_validation &middot;
+        tests: T008, T009
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The handler does not enforce the password length requirement and returns a 200 OK response instead of a 422 Unprocessable Entity for an empty password.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add a validation check for the password length in the login handler and return a 422 Unprocessable Entity response for invalid input.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T008
+            empty password
+        </summary>
+
+        <p>
+            Expected 422,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;request_body&#34;: {
+    &#34;email&#34;: &#34;user@test.com&#34;,
+    &#34;password&#34;: &#34;&#34;
+  }
+}</pre>
+        <pre>{&#34;token&#34;: &#34;6491eec2e76c4b448283b32bd64c351d&#34;, &#34;email&#34;: &#34;user@test.com&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D18">
+
+    <h3>
+        <span class="sev sev-medium">
+            medium
+        </span>
+        D18 &middot; Invalid input accepted for auth, body.email, body.password (expected 422, got 200)
+    </h3>
+
+    <p class="muted">
+        POST /login &middot;
+        kind: missing_validation &middot;
+        tests: T012
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The login handler does not enforce that the email provided is a valid email address and returns a 200 status code instead of the expected 422 for invalid input.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add validation to check if the email is a valid email address and return a 422 status code for invalid input.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T012
+            empty email
+        </summary>
+
+        <p>
+            Expected 422,
+            got 200
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;request_body&#34;: {
+    &#34;email&#34;: &#34;&#34;,
+    &#34;password&#34;: &#34;password123&#34;
+  }
+}</pre>
+        <pre>{&#34;token&#34;: &#34;0de80348541344f5a80105130a7a65d6&#34;, &#34;email&#34;: &#34;guest&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D19">
+
+    <h3>
+        <span class="sev sev-low">
+            low
+        </span>
+        D19 &middot; Wrong status code for path.order_id: expected 403, got 404
+    </h3>
+
+    <p class="muted">
+        GET /orders/{order_id} &middot;
+        kind: wrong_status_code &middot;
+        tests: T057
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not correctly handle the case where the order_id does not exist, returning a 404 instead of the expected 403.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Modify the API to check if the order exists before returning a 404, and return a 403 if the order does not exist.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T057
+            viewing another user&#39;s order
+        </summary>
+
+        <p>
+            Expected 403,
+            got 404
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;path_params&#34;: {
+    &#34;order_id&#34;: &#34;12345&#34;
+  },
+  &#34;setup&#34;: [
+    &#34;create_order&#34;
+  ]
+}</pre>
+        <pre>{&#34;detail&#34;: &#34;Order not found&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D20">
+
+    <h3>
+        <span class="sev sev-low">
+            low
+        </span>
+        D20 &middot; Wrong status code for body.email: expected 422, got 401
+    </h3>
+
+    <p class="muted">
+        POST /login &middot;
+        kind: wrong_status_code &middot;
+        tests: T005
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The API does not properly handle the validation error and returns a 401 status code instead of the expected 422.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Ensure that the API correctly identifies and handles validation errors by returning a 422 status code for invalid input, including email and password validation failures.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T005
+            email invalid format
+        </summary>
+
+        <p>
+            Expected 422,
+            got 401
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;none&#34;,
+  &#34;request_body&#34;: {
+    &#34;email&#34;: &#34;not-an-email&#34;,
+    &#34;password&#34;: &#34;pass1234&#34;
+  }
+}</pre>
+        <pre>{&#34;detail&#34;: &#34;Invalid credentials&#34;}</pre>
+    </details>
+
+</div>
+
+<div class="bug" id="D21">
+
+    <h3>
+        <span class="sev sev-low">
+            low
+        </span>
+        D21 &middot; Wrong status code for auth, body.email, body.password: expected 422, got 401
+    </h3>
+
+    <p class="muted">
+        POST /login &middot;
+        kind: wrong_status_code &middot;
+        tests: T013, T014
+    </p>
+
+    <p>
+        <b>Likely root cause</b>
+        <span class="tag">
+            LLM hypothesis
+        </span>
+        <br>
+        The handler does not properly distinguish between a wrong credentials error and an invalid input error, leading to a 401 status code instead of the expected 422.
+    </p>
+
+    <p>
+        <b>Suggested fix</b><br>
+        Add validation logic to differentiate between wrong credentials and invalid input, ensuring that a 422 status code is returned for invalid input scenarios.
+    </p>
+
+    <details>
+        <summary>
+            Evidence: T013
+            invalid email format
+        </summary>
+
+        <p>
+            Expected 422,
+            got 401
+        </p>
+
+        <pre>{
+  &#34;auth&#34;: &#34;valid&#34;,
+  &#34;request_body&#34;: {
+    &#34;email&#34;: &#34;invalid-email&#34;,
+    &#34;password&#34;: &#34;password123&#34;
+  }
+}</pre>
+        <pre>{&#34;detail&#34;: &#34;Invalid credentials&#34;}</pre>
+    </details>
+
+</div>
+
+
+<h2>Endpoints</h2>
+
+<table>
+<tr>
+    <th>Endpoint</th>
+    <th>Tests</th>
+    <th>Mismatches</th>
+    <th>Avg ms</th>
+    <th>Max ms</th>
+</tr>
+
+
+<tr>
+    <td>DELETE /cart/{product_id}</td>
+    <td>8</td>
+    <td>2</td>
+    <td>1</td>
+    <td>1</td>
+</tr>
+
+<tr>
+    <td>GET /orders/{order_id}</td>
+    <td>7</td>
+    <td>2</td>
+    <td>1</td>
+    <td>1</td>
+</tr>
+
+<tr>
+    <td>GET /products</td>
+    <td>7</td>
+    <td>4</td>
+    <td>299</td>
+    <td>2663</td>
+</tr>
+
+<tr>
+    <td>GET /products/{product_id}</td>
+    <td>6</td>
+    <td>3</td>
+    <td>2</td>
+    <td>21</td>
+</tr>
+
+<tr>
+    <td>POST /cart</td>
+    <td>12</td>
+    <td>7</td>
+    <td>1</td>
+    <td>3</td>
+</tr>
+
+<tr>
+    <td>POST /login</td>
+    <td>14</td>
+    <td>8</td>
+    <td>2</td>
+    <td>8</td>
+</tr>
+
+<tr>
+    <td>POST /orders</td>
+    <td>4</td>
+    <td>1</td>
+    <td>1</td>
+    <td>1</td>
+</tr>
+
+</table>
+
+
+
+
+<h2>
+Demo app ground truth
+(14 of 14 planted bugs covered)
+</h2>
+
+<table>
+<tr>
+    <th>ID</th>
+    <th>Endpoint</th>
+    <th>Type</th>
+    <th>Result</th>
+</tr>
+
+
+<tr>
+    <td>B01</td>
+    <td>POST /login</td>
+    <td>auth</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D03)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B02</td>
+    <td>POST /login</td>
+    <td>validation</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D16, D17, D18, D20, D21)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B03</td>
+    <td>GET /products/{product_id}</td>
+    <td>error_handling</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D12, D13)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B04</td>
+    <td>GET /products</td>
+    <td>validation</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D08, D09)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B05</td>
+    <td>GET /products</td>
+    <td>performance</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D10)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B06</td>
+    <td>GET /products/{product_id}</td>
+    <td>schema</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D11)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B07</td>
+    <td>POST /cart</td>
+    <td>validation</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D15)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B08</td>
+    <td>POST /cart</td>
+    <td>business_logic</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D04)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B09</td>
+    <td>POST /cart</td>
+    <td>error_handling</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D14)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B10</td>
+    <td>POST /cart</td>
+    <td>auth</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D02)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B11</td>
+    <td>DELETE /cart/{product_id}</td>
+    <td>error_handling</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D07)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B12</td>
+    <td>POST /orders</td>
+    <td>business_logic</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D05, D06)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B13</td>
+    <td>POST /orders</td>
+    <td>business_logic</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D05, D06)
+        </span>
+        
+    </td>
+</tr>
+
+<tr>
+    <td>B14</td>
+    <td>GET /orders/{order_id}</td>
+    <td>security</td>
+    <td>
+        
+        <span class="ok">
+            FOUND (D01)
+        </span>
+        
+    </td>
+</tr>
+
+</table>
+
+
+<h2>Limitations</h2>
+
+<ul class="muted">
+    <li>
+        Root causes are hypotheses from a small local LLM
+        that sees one failing request and the API spec,
+        not the source code.
+    </li>
+    <li>
+        Bugs are grouped by endpoint, request field and status;
+        a group can still hide two defects or split one.
+    </li>
+    <li>
+        Ground-truth coverage matches on endpoint and bug type,
+        so it measures recall only.
+    </li>
+    <li>
+        Tests ran against the target as configured;
+        only test applications you own or are authorized to test.
+    </li>
+</ul>
+
+</div>
+</body>
+</html>

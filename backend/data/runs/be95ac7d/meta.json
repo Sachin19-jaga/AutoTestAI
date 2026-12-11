@@ -1,0 +1,5 @@
+{
+  "base_url": "http://localhost:9000",
+  "use_llm": true,
+  "spec_url": "http://localhost:9000/openapi.json"
+}
