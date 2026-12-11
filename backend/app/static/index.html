@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoTestAI Dashboard</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    margin: 0;
+    background: #f5f6f8;
+    color: #1d2330;
+}
+
+.wrap {
+    max-width: 1100px;
+    margin: auto;
+    padding: 25px 18px 50px;
+}
+
+h1 { margin-bottom: 5px; }
+
+.muted { color: #667085; font-size: 14px; }
+
+.panel {
+    background: white;
+    border: 1px solid #dde1e8;
+    border-radius: 10px;
+    padding: 18px;
+    margin: 16px 0;
+}
+
+label {
+    display: inline-block;
+    margin: 8px 14px 8px 0;
+    font-size: 14px;
+}
+
+input[type=text] {
+    width: 260px;
+    padding: 8px;
+    border: 1px solid #cbd0da;
+    border-radius: 5px;
+}
+
+button {
+    padding: 9px 18px;
+    background: #2f5bea;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover { background: #2045bd; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 9px;
+    border-bottom: 1px solid #e6e9ef;
+    vertical-align: top;
+}
+
+th { background: #eef0f4; }
+
+tr.click { cursor: pointer; }
+tr.click:hover { background: #f2f5ff; }
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.card {
+    background: #f8f9fc;
+    border: 1px solid #dde1e8;
+    border-radius: 8px;
+    padding: 12px 18px;
+    min-width: 120px;
+}
+
+.card b {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 4px;
+}
+
+.step {
+    display: inline-block;
+    padding: 5px 11px;
+    margin: 3px;
+    border-radius: 15px;
+    background: #e6e9ef;
+    font-size: 13px;
+}
+
+.step.cur {
+    background: #2f5bea;
+    color: white;
+}
+
+.sev {
+    padding: 3px 9px;
+    border-radius: 12px;
+    color: white;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.sev-critical { background: #b42318; }
+.sev-high { background: #dc6803; }
+.sev-medium { background: #b58900; }
+.sev-low { background: #667085; }
+
+.err { color: #b42318; }
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<h1>AutoTestAI</h1>
+<p class="muted">Multi-Agent API Testing Platform</p>
+
+<div class="panel">
+    <h2>Start New Test Run</h2>
+
+    <label>
+        Spec URL
+        <input type="text" id="spec"
+        value="http://localhost:9000/openapi.json">
+    </label>
+
+    <label>
+        Base URL
+        <input type="text" id="base"
+        value="http://localhost:9000">
+    </label>
+
+    <br>
+
+    <label>
+        <input type="checkbox" id="llm" checked>
+        Use LLM
+    </label>
+
+    <label>
+        <input type="checkbox" id="anom">
+        ML Anomaly Detection (slower)
+    </label>
+
+    <button id="start">Start Run</button>
+    <span id="msg" class="muted"></span>
+</div>
+
+<div class="panel">
+    <h2>Previous Runs</h2>
+    <table id="runs"></table>
+</div>
+
+<div class="panel" id="detail" hidden>
+    <h2 id="dtitle"></h2>
+
+    <div id="steps"></div>
+    <p class="err" id="err"></p>
+
+    <div class="cards" id="summary"></div>
+
+    <p>
+        <a id="report" target="_blank" hidden>
+            Open Full HTML Report
+        </a>
+    </p>
+
+    <h3>Detected Bugs</h3>
+    <table id="bugs"></table>
+</div>
+
+</div>
+
+<script>
+const STEPS = [
+    "analyze", "generate", "execute",
+    "detect", "explain", "anomaly", "finish"
+];
+
+const $ = id => document.getElementById(id);
+
+let selected = null;
+let bugsFor = null;
+
+function el(tag, text, cls) {
+    const e = document.createElement(tag);
+
+    if (text !== undefined) {
+        e.textContent = text;
+    }
+
+    if (cls) {
+        e.className = cls;
+    }
+
+    return e;
+}
+
+async function api(path, opts) {
+    const response = await fetch(path, opts);
+
+    if (!response.ok) {
+        let message = response.status;
+
+        try {
+            message = (await response.json()).detail || message;
+        } catch (e) {}
+
+        throw new Error(message);
+    }
+
+    return response.json();
+}
+
+$("start").onclick = async () => {
+    $("msg").textContent = "Starting...";
+
+    try {
+        const out = await api("/runs", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                spec_url: $("spec").value,
+                base_url: $("base").value,
+                use_llm: $("llm").checked,
+                run_anomaly: $("anom").checked
+            })
+        });
+
+        selected = out.run_id;
+        bugsFor = null;
+
+        $("msg").textContent = "Run " + out.run_id + " started";
+
+    } catch (e) {
+        $("msg").textContent = "Error: " + e.message;
+    }
+
+    refresh();
+};
+
+async function showBugs(id) {
+    const bugs = await api("/runs/" + id + "/bugs");
+
+    const table = $("bugs");
+    table.replaceChildren();
+
+    const head = el("tr");
+
+    ["ID", "Severity", "Endpoint", "Issue", "Likely Root Cause"]
+        .forEach(h => head.append(el("th", h)));
+
+    table.append(head);
+
+    bugs.forEach(b => {
+        const tr = el("tr");
+
+        const sev = el("td");
+
+        sev.append(
+            el("span", b.severity, "sev sev-" + b.severity)
+        );
+
+        tr.append(
+            el("td", b.bug_id),
+            sev,
+            el("td", b.endpoint),
+            el("td", b.title),
+            el("td", b.root_cause)
+        );
+
+        table.append(tr);
+    });
+}
+
+async function showDetail(id) {
+    const run = await api("/runs/" + id);
+
+    $("detail").hidden = false;
+
+    $("dtitle").textContent =
+        "Run " + id + " (" + run.status + ")";
+
+    const steps = $("steps");
+    steps.replaceChildren();
+
+    STEPS.forEach(s => {
+        steps.append(
+            el("span", s, "step" + (s === run.step ? " cur" : ""))
+        );
+    });
+
+    $("err").textContent = run.error || "";
+
+    const summary = $("summary");
+    summary.replaceChildren();
+
+    if (run.summary) {
+        [
+            ["Endpoints", "endpoints"],
+            ["Tests", "tests"],
+            ["Mismatches", "status_mismatches"],
+            ["Bugs", "bugs"],
+            ["Errors", "execution_errors"]
+        ].forEach(([label, key]) => {
+            const card = el("div", undefined, "card");
+
+            card.append(
+                el("b", run.summary[key] ?? "-"),
+                document.createTextNode(label)
+            );
+
+            summary.append(card);
+        });
+    }
+
+    if (run.status === "done") {
+        $("report").href = "/runs/" + id + "/report";
+        $("report").hidden = false;
+
+        if (bugsFor !== id) {
+            bugsFor = id;
+            await showBugs(id);
+        }
+    } else {
+        $("report").hidden = true;
+        $("bugs").replaceChildren();
+        bugsFor = null;
+    }
+}
+
+async function refresh() {
+    try {
+        const list = await api("/runs");
+
+        const table = $("runs");
+        table.replaceChildren();
+
+        const head = el("tr");
+
+        ["Run ID", "Status", "Current Step"]
+            .forEach(h => head.append(el("th", h)));
+
+        table.append(head);
+
+        list.slice().reverse().forEach(r => {
+            const tr = el("tr", undefined, "click");
+
+            tr.onclick = () => {
+                selected = r.run_id;
+                bugsFor = null;
+                refresh();
+            };
+
+            tr.append(
+                el("td", r.run_id),
+                el("td", r.status),
+                el("td", r.step || "")
+            );
+
+            table.append(tr);
+        });
+
+        if (selected) {
+            await showDetail(selected);
+        }
+
+    } catch (e) {
+        $("msg").textContent =
+            "Cannot reach backend: " + e.message;
+    }
+}
+
+setInterval(refresh, 2000);
+refresh();
+</script>
+
+</body>
+</html>
