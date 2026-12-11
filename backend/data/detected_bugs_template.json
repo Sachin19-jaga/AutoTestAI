@@ -1,0 +1,710 @@
+[
+  {
+    "bug_id": "D01",
+    "endpoint": "GET /orders/{order_id}",
+    "kind": "access_control_bypass",
+    "severity": "critical",
+    "title": "Access control not enforced when auth varies (expected 403, got 200)",
+    "varied": [
+      "auth"
+    ],
+    "test_ids": [
+      "T057"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T057",
+      "test_name": "other user's resource",
+      "auth": "other_user",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "order_id": "{{order_id}}"
+      },
+      "setup": [
+        "create_order"
+      ],
+      "expected_status": 403,
+      "actual_status": 200,
+      "response_snippet": "{\"order_id\": \"88cfc2e1\", \"user\": \"user@test.com\", \"items\": {\"1\": 2}, \"total\": 55000.0, \"status\": \"created\"}",
+      "detail": "expected 403, got 200"
+    },
+    "root_cause": "The handler returns the resource without checking that it belongs to the requesting user.",
+    "suggested_fix": "Compare the resource owner with the authenticated user and return 403 when they differ.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D02",
+    "endpoint": "POST /cart",
+    "kind": "auth_bypass",
+    "severity": "critical",
+    "title": "Authentication not enforced when auth varies (expected 401, got 201)",
+    "varied": [
+      "auth"
+    ],
+    "test_ids": [
+      "T036",
+      "T037"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T036",
+      "test_name": "no token",
+      "auth": "none",
+      "request_body": {
+        "product_id": 1,
+        "quantity": 1
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 401,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"1\": 1}}",
+      "detail": "expected 401, got 201"
+    },
+    "root_cause": "The endpoint does not verify the credentials or token before processing the request.",
+    "suggested_fix": "Add an authentication check that validates the Bearer token and returns 401 when it is missing or invalid.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D03",
+    "endpoint": "POST /login",
+    "kind": "auth_bypass",
+    "severity": "critical",
+    "title": "Authentication not enforced when body.password varies (expected 401, got 200)",
+    "varied": [
+      "body.password"
+    ],
+    "test_ids": [
+      "T011"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T011",
+      "test_name": "wrong password",
+      "auth": "none",
+      "request_body": {
+        "email": "user@test.com",
+        "password": "WrongPass999"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 401,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"f25d2c734ee346e7a6b017b1c1d88830\", \"email\": \"user@test.com\"}",
+      "detail": "expected 401, got 200"
+    },
+    "root_cause": "The endpoint does not verify the credentials or token before processing the request.",
+    "suggested_fix": "Add an authentication check that validates the Bearer token and returns 401 when it is missing or invalid.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D04",
+    "endpoint": "POST /cart",
+    "kind": "missing_business_rule",
+    "severity": "high",
+    "title": "Business rule not enforced for body.quantity (expected 400, got 201)",
+    "varied": [
+      "body.quantity"
+    ],
+    "test_ids": [
+      "T039",
+      "T040"
+    ],
+    "sources": [
+      "llm",
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T039",
+      "test_name": "quantity above allowed maximum",
+      "auth": "valid",
+      "request_body": {
+        "product_id": 1,
+        "quantity": 999999
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 400,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"1\": 999999}}",
+      "detail": "expected 400, got 201"
+    },
+    "root_cause": "A business rule from the specification is not implemented in the handler.",
+    "suggested_fix": "Check the business rule before processing and return 400 when it is violated.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D05",
+    "endpoint": "POST /orders",
+    "kind": "invariant_violation",
+    "severity": "high",
+    "title": "Inconsistent response data: order total is 55000.0 but the items are worth 110000.0",
+    "varied": [],
+    "test_ids": [
+      "T049"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T049",
+      "test_name": "valid request",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {},
+      "setup": [
+        "fill_cart"
+      ],
+      "expected_status": 201,
+      "actual_status": 201,
+      "response_snippet": "{\"order_id\": \"778a791d\", \"user\": \"user@test.com\", \"items\": {\"1\": 2}, \"total\": 55000.0, \"status\": \"created\"}",
+      "detail": "order total is 55000.0 but the items are worth 110000.0"
+    },
+    "root_cause": "A calculated response field does not match the data from which it is derived.",
+    "suggested_fix": "Recompute the value from the underlying data and add a unit test for the calculation.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D06",
+    "endpoint": "POST /orders",
+    "kind": "missing_business_rule",
+    "severity": "high",
+    "title": "Business rule not enforced for setup (expected 400, got 201)",
+    "varied": [
+      "setup"
+    ],
+    "test_ids": [
+      "T052"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T052",
+      "test_name": "empty cart",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {},
+      "setup": [
+        "empty_cart"
+      ],
+      "expected_status": 400,
+      "actual_status": 201,
+      "response_snippet": "{\"order_id\": \"756141b7\", \"user\": \"user@test.com\", \"items\": {}, \"total\": 0, \"status\": \"created\"}",
+      "detail": "expected 400, got 201"
+    },
+    "root_cause": "A business rule from the specification is not implemented in the handler.",
+    "suggested_fix": "Check the business rule before processing and return 400 when it is violated.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D07",
+    "endpoint": "DELETE /cart/{product_id}",
+    "kind": "missing_existence_check",
+    "severity": "medium",
+    "title": "Missing existence check for path.product_id (expected 404, got 200)",
+    "varied": [
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T046",
+      "T047"
+    ],
+    "sources": [
+      "llm",
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T046",
+      "test_name": "nonexistent product_id",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": 99999
+      },
+      "setup": [
+        "fill_cart"
+      ],
+      "expected_status": 404,
+      "actual_status": 200,
+      "response_snippet": "{\"message\": \"Removed from cart\"}",
+      "detail": "expected 404, got 200"
+    },
+    "root_cause": "The handler does not check whether the referenced resource exists before using it.",
+    "suggested_fix": "Look up the resource first and return 404 when it does not exist.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D08",
+    "endpoint": "GET /products",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for query.limit (expected 422, got 200)",
+    "varied": [
+      "query.limit"
+    ],
+    "test_ids": [
+      "T017",
+      "T018"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T017",
+      "test_name": "limit=0",
+      "auth": "none",
+      "request_body": null,
+      "query": {
+        "limit": 0
+      },
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "[]",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "Input constraints stated in the specification are not enforced by the request model or handler.",
+    "suggested_fix": "Add the required constraints to the request model, such as ge=1, min_length or email format.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D09",
+    "endpoint": "GET /products",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for auth, query.limit (expected 422, got 200)",
+    "varied": [
+      "auth",
+      "query.limit"
+    ],
+    "test_ids": [
+      "T019",
+      "T020"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T019",
+      "test_name": "negative limit",
+      "auth": "valid",
+      "request_body": null,
+      "query": {
+        "limit": -1
+      },
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "[{\"id\": 1, \"name\": \"Laptop\", \"price\": 55000.0, \"stock\": 10}, {\"id\": 2, \"name\": \"Phone\", \"price\": 20000.0, \"stock\": 25}]",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "Input constraints stated in the specification are not enforced by the request model or handler.",
+    "suggested_fix": "Add the required constraints to the request model, such as ge=1, min_length or email format.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D10",
+    "endpoint": "GET /products",
+    "kind": "slow_response",
+    "severity": "medium",
+    "title": "Intermittent slow responses: 4 of 16 samples took over 1500 ms (max 2660 ms)",
+    "varied": [],
+    "test_ids": [
+      "T015",
+      "T017"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T015",
+      "test_name": "valid request",
+      "auth": "none",
+      "request_body": null,
+      "query": {
+        "limit": 5
+      },
+      "path_params": {},
+      "setup": [],
+      "expected_status": 200,
+      "actual_status": 200,
+      "response_snippet": "[{\"id\": 1, \"name\": \"Laptop\", \"price\": 55000.0, \"stock\": 10}, {\"id\": 2, \"name\": \"Phone\", \"price\": 20000.0, \"stock\": 25}, {\"id\": 3, \"name\": \"Headphones\", \"price\": 1500.0, \"stock\": 5}]",
+      "detail": "4 of 16 samples took over 1500 ms (max 2660 ms)"
+    },
+    "root_cause": "Some requests take much longer than normal, suggesting intermittent performance problems.",
+    "suggested_fix": "Profile the endpoint, investigate blocking operations, and add performance tests.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D11",
+    "endpoint": "GET /products/{product_id}",
+    "kind": "schema_mismatch",
+    "severity": "medium",
+    "title": "Response does not match the documented schema: price: '20000.0' is not of type 'number'",
+    "varied": [
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T023"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T023",
+      "test_name": "valid request (product_id=2)",
+      "auth": "none",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": 2
+      },
+      "setup": [],
+      "expected_status": 200,
+      "actual_status": 200,
+      "response_snippet": "{\"id\": 2, \"name\": \"Phone\", \"price\": \"20000.0\", \"stock\": 25}",
+      "detail": "price: '20000.0' is not of type 'number'"
+    },
+    "root_cause": "The response contains a value whose type differs from the documented schema.",
+    "suggested_fix": "Return fields using their declared types and enforce them with a response model.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D12",
+    "endpoint": "GET /products/{product_id}",
+    "kind": "unhandled_error",
+    "severity": "medium",
+    "title": "Server error 500 instead of 404 when path.product_id varies",
+    "varied": [
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T025"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T025",
+      "test_name": "nonexistent product_id",
+      "auth": "none",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": 99999
+      },
+      "setup": [],
+      "expected_status": 404,
+      "actual_status": 500,
+      "response_snippet": "\"Internal Server Error\"",
+      "detail": "expected 404, got 500"
+    },
+    "root_cause": "The handler raises an unhandled exception for an unexpected input.",
+    "suggested_fix": "Use safe lookups and return an appropriate 404 or 422 response instead of allowing a 500 error.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D13",
+    "endpoint": "GET /products/{product_id}",
+    "kind": "unhandled_error",
+    "severity": "medium",
+    "title": "Server error 500 instead of 404 when auth, path.product_id varies",
+    "varied": [
+      "auth",
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T027",
+      "T028"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T027",
+      "test_name": "negative product_id",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": -1
+      },
+      "setup": [],
+      "expected_status": 404,
+      "actual_status": 500,
+      "response_snippet": "\"Internal Server Error\"",
+      "detail": "expected 404, got 500"
+    },
+    "root_cause": "The handler raises an unhandled exception for an unexpected input.",
+    "suggested_fix": "Use safe lookups and return an appropriate 404 or 422 response instead of allowing a 500 error.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D14",
+    "endpoint": "POST /cart",
+    "kind": "missing_existence_check",
+    "severity": "medium",
+    "title": "Missing existence check for body.product_id (expected 404, got 201)",
+    "varied": [
+      "body.product_id"
+    ],
+    "test_ids": [
+      "T038"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T038",
+      "test_name": "nonexistent product_id",
+      "auth": "valid",
+      "request_body": {
+        "product_id": 99999,
+        "quantity": 1
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 404,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"99999\": 1}}",
+      "detail": "expected 404, got 201"
+    },
+    "root_cause": "The handler does not check whether the referenced resource exists before using it.",
+    "suggested_fix": "Look up the resource first and return 404 when it does not exist.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D15",
+    "endpoint": "POST /cart",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for body.quantity (expected 422, got 201)",
+    "varied": [
+      "body.quantity"
+    ],
+    "test_ids": [
+      "T034",
+      "T035"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T034",
+      "test_name": "quantity=0",
+      "auth": "valid",
+      "request_body": {
+        "product_id": 1,
+        "quantity": 0
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"1\": 0}}",
+      "detail": "expected 422, got 201"
+    },
+    "root_cause": "Input constraints stated in the specification are not enforced by the request model or handler.",
+    "suggested_fix": "Add the required constraints to the request model, such as ge=1, min_length or email format.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D16",
+    "endpoint": "POST /login",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for body.email (expected 422, got 200)",
+    "varied": [
+      "body.email"
+    ],
+    "test_ids": [
+      "T004"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T004",
+      "test_name": "empty email",
+      "auth": "none",
+      "request_body": {
+        "email": "",
+        "password": "pass1234"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"26d9159a95de40ddac4f777b5a1b4725\", \"email\": \"guest\"}",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "Input constraints stated in the specification are not enforced by the request model or handler.",
+    "suggested_fix": "Add the required constraints to the request model, such as ge=1, min_length or email format.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D17",
+    "endpoint": "POST /login",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for body.password (expected 422, got 200)",
+    "varied": [
+      "body.password"
+    ],
+    "test_ids": [
+      "T008",
+      "T009"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T008",
+      "test_name": "empty password",
+      "auth": "none",
+      "request_body": {
+        "email": "user@test.com",
+        "password": ""
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"751f490a8b85444d8469f30f0ad0562e\", \"email\": \"user@test.com\"}",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "Input constraints stated in the specification are not enforced by the request model or handler.",
+    "suggested_fix": "Add the required constraints to the request model, such as ge=1, min_length or email format.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D18",
+    "endpoint": "POST /login",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for auth, body.email, body.password (expected 422, got 200)",
+    "varied": [
+      "auth",
+      "body.email",
+      "body.password"
+    ],
+    "test_ids": [
+      "T012"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T012",
+      "test_name": "empty email",
+      "auth": "valid",
+      "request_body": {
+        "email": "",
+        "password": "password123"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"aec178bf9f894555a81b38468f52f429\", \"email\": \"guest\"}",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "Input constraints stated in the specification are not enforced by the request model or handler.",
+    "suggested_fix": "Add the required constraints to the request model, such as ge=1, min_length or email format.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D19",
+    "endpoint": "POST /login",
+    "kind": "wrong_status_code",
+    "severity": "low",
+    "title": "Wrong status code for body.email: expected 422, got 401",
+    "varied": [
+      "body.email"
+    ],
+    "test_ids": [
+      "T005"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T005",
+      "test_name": "email invalid format",
+      "auth": "none",
+      "request_body": {
+        "email": "not-an-email",
+        "password": "pass1234"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 401,
+      "response_snippet": "{\"detail\": \"Invalid credentials\"}",
+      "detail": "expected 422, got 401"
+    },
+    "root_cause": "The endpoint rejects the request but returns a different status code from the specification.",
+    "suggested_fix": "Align the validation and error handling with the status codes documented in the specification.",
+    "explained_by": "template"
+  },
+  {
+    "bug_id": "D20",
+    "endpoint": "POST /login",
+    "kind": "wrong_status_code",
+    "severity": "low",
+    "title": "Wrong status code for auth, body.email, body.password: expected 422, got 401",
+    "varied": [
+      "auth",
+      "body.email",
+      "body.password"
+    ],
+    "test_ids": [
+      "T013",
+      "T014"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T013",
+      "test_name": "invalid email format",
+      "auth": "valid",
+      "request_body": {
+        "email": "invalid-email",
+        "password": "password123"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 401,
+      "response_snippet": "{\"detail\": \"Invalid credentials\"}",
+      "detail": "expected 422, got 401"
+    },
+    "root_cause": "The endpoint rejects the request but returns a different status code from the specification.",
+    "suggested_fix": "Align the validation and error handling with the status codes documented in the specification.",
+    "explained_by": "template"
+  }
+]

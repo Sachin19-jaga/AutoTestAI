@@ -197,6 +197,60 @@
   },
   {
     "id": "T012",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "empty email",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "",
+      "password": "password123"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T013",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "invalid email format",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "invalid-email",
+      "password": "password123"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T014",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "password less than 8 characters",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "test@example.com",
+      "password": "pass"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T015",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
@@ -213,7 +267,7 @@
     "source": "rule"
   },
   {
-    "id": "T013",
+    "id": "T016",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
@@ -230,7 +284,7 @@
     "source": "rule"
   },
   {
-    "id": "T014",
+    "id": "T017",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
@@ -247,7 +301,7 @@
     "source": "rule"
   },
   {
-    "id": "T015",
+    "id": "T018",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
@@ -264,7 +318,58 @@
     "source": "rule"
   },
   {
-    "id": "T016",
+    "id": "T019",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "negative limit",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {
+      "limit": -1
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T020",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "zero limit",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {
+      "limit": 0
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T021",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "non-integer limit",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {
+      "limit": "abc"
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T022",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
@@ -281,7 +386,7 @@
     "source": "rule"
   },
   {
-    "id": "T017",
+    "id": "T023",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
@@ -298,7 +403,7 @@
     "source": "rule"
   },
   {
-    "id": "T018",
+    "id": "T024",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
@@ -315,7 +420,7 @@
     "source": "rule"
   },
   {
-    "id": "T019",
+    "id": "T025",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
@@ -332,7 +437,41 @@
     "source": "rule"
   },
   {
-    "id": "T020",
+    "id": "T027",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "negative product_id",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": -1
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T028",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "nonexistent product_id",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 9999999999
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T029",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -350,7 +489,7 @@
     "source": "rule"
   },
   {
-    "id": "T021",
+    "id": "T030",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -367,7 +506,7 @@
     "source": "rule"
   },
   {
-    "id": "T022",
+    "id": "T031",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -385,7 +524,7 @@
     "source": "rule"
   },
   {
-    "id": "T023",
+    "id": "T032",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -402,7 +541,7 @@
     "source": "rule"
   },
   {
-    "id": "T024",
+    "id": "T033",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -420,7 +559,7 @@
     "source": "rule"
   },
   {
-    "id": "T025",
+    "id": "T034",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -438,7 +577,7 @@
     "source": "rule"
   },
   {
-    "id": "T026",
+    "id": "T035",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -456,7 +595,7 @@
     "source": "rule"
   },
   {
-    "id": "T027",
+    "id": "T036",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -474,7 +613,7 @@
     "source": "rule"
   },
   {
-    "id": "T028",
+    "id": "T037",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -492,7 +631,7 @@
     "source": "rule"
   },
   {
-    "id": "T029",
+    "id": "T038",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -510,7 +649,7 @@
     "source": "rule"
   },
   {
-    "id": "T030",
+    "id": "T039",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -528,7 +667,25 @@
     "source": "rule"
   },
   {
-    "id": "T031",
+    "id": "T040",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "quantity greater than stock",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 2
+    },
+    "setup": [],
+    "expected_status": 400,
+    "source": "llm"
+  },
+  {
+    "id": "T041",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
@@ -547,7 +704,7 @@
     "source": "rule"
   },
   {
-    "id": "T032",
+    "id": "T042",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
@@ -566,7 +723,7 @@
     "source": "rule"
   },
   {
-    "id": "T033",
+    "id": "T043",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
@@ -585,7 +742,7 @@
     "source": "rule"
   },
   {
-    "id": "T034",
+    "id": "T044",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
@@ -604,7 +761,7 @@
     "source": "rule"
   },
   {
-    "id": "T035",
+    "id": "T045",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
@@ -623,7 +780,7 @@
     "source": "rule"
   },
   {
-    "id": "T036",
+    "id": "T046",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
@@ -642,7 +799,45 @@
     "source": "rule"
   },
   {
-    "id": "T037",
+    "id": "T047",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "delete non-existent product_id",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 10000
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T048",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "delete product_id with invalid format",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": "invalid_id"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T049",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
@@ -659,7 +854,7 @@
     "source": "rule"
   },
   {
-    "id": "T038",
+    "id": "T050",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
@@ -676,7 +871,7 @@
     "source": "rule"
   },
   {
-    "id": "T039",
+    "id": "T051",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
@@ -693,7 +888,7 @@
     "source": "rule"
   },
   {
-    "id": "T040",
+    "id": "T052",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
@@ -710,7 +905,7 @@
     "source": "rule"
   },
   {
-    "id": "T041",
+    "id": "T053",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
@@ -729,7 +924,7 @@
     "source": "rule"
   },
   {
-    "id": "T042",
+    "id": "T054",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
@@ -748,7 +943,7 @@
     "source": "rule"
   },
   {
-    "id": "T043",
+    "id": "T055",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
@@ -767,7 +962,7 @@
     "source": "rule"
   },
   {
-    "id": "T044",
+    "id": "T056",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
@@ -786,7 +981,7 @@
     "source": "rule"
   },
   {
-    "id": "T045",
+    "id": "T057",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
@@ -803,5 +998,24 @@
     ],
     "expected_status": 403,
     "source": "rule"
+  },
+  {
+    "id": "T059",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "order does not exist",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "order_id": "nonexistent_order"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 404,
+    "source": "llm"
   }
 ]

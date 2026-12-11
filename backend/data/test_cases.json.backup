@@ -1,0 +1,1040 @@
+[
+  {
+    "id": "T001",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "valid request",
+    "category": "happy",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com",
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T002",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "missing email",
+    "category": "missing_field",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T003",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "email wrong type",
+    "category": "wrong_type",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": 12345,
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T004",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "empty email",
+    "category": "empty",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "",
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T005",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "email invalid format",
+    "category": "validation",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "not-an-email",
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T006",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "missing password",
+    "category": "missing_field",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T007",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "password wrong type",
+    "category": "wrong_type",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com",
+      "password": 12345
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T008",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "empty password",
+    "category": "empty",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com",
+      "password": ""
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T009",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "password shorter than 8",
+    "category": "boundary",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com",
+      "password": "aaaaaaa"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T010",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "unknown email",
+    "category": "auth",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "nobody@test.com",
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T011",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "wrong password",
+    "category": "auth",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com",
+      "password": "WrongPass999"
+    },
+    "setup": [],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T012",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "empty email",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "",
+      "password": "password123"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T013",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "invalid email format",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "invalid-email",
+      "password": "password123"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T014",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "password less than 8 characters",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "test@example.com",
+      "password": "pass"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T015",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "valid request",
+    "category": "happy",
+    "auth": "none",
+    "path_params": {},
+    "query": {
+      "limit": 5
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T016",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "limit wrong type",
+    "category": "wrong_type",
+    "auth": "none",
+    "path_params": {},
+    "query": {
+      "limit": "abc"
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T017",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "limit=0",
+    "category": "boundary",
+    "auth": "none",
+    "path_params": {},
+    "query": {
+      "limit": 0
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T018",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "limit=-1",
+    "category": "boundary",
+    "auth": "none",
+    "path_params": {},
+    "query": {
+      "limit": -1
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T019",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "negative limit",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {
+      "limit": -1
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T020",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "zero limit",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {
+      "limit": 0
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T021",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "non-integer limit",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {
+      "limit": "abc"
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T022",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "valid request (product_id=1)",
+    "category": "happy",
+    "auth": "none",
+    "path_params": {
+      "product_id": 1
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T023",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "valid request (product_id=2)",
+    "category": "happy",
+    "auth": "none",
+    "path_params": {
+      "product_id": 2
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T024",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "valid request (product_id=3)",
+    "category": "happy",
+    "auth": "none",
+    "path_params": {
+      "product_id": 3
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T025",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "nonexistent product_id",
+    "category": "not_found",
+    "auth": "none",
+    "path_params": {
+      "product_id": 99999
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 404,
+    "source": "rule"
+  },
+  {
+    "id": "T027",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "negative product_id",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": -1
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T028",
+    "endpoint": "GET /products/{product_id}",
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "name": "nonexistent product_id",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 9999999999
+    },
+    "query": {},
+    "body": null,
+    "setup": [],
+    "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T029",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "valid request",
+    "category": "happy",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 1
+    },
+    "setup": [],
+    "expected_status": 201,
+    "source": "rule"
+  },
+  {
+    "id": "T030",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "missing product_id",
+    "category": "missing_field",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "quantity": 1
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T031",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "product_id wrong type",
+    "category": "wrong_type",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": "abc",
+      "quantity": 1
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T032",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "missing quantity",
+    "category": "missing_field",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T033",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "quantity wrong type",
+    "category": "wrong_type",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": "abc"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T034",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "quantity=0",
+    "category": "boundary",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 0
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T035",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "quantity=-1",
+    "category": "boundary",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": -1
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T036",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "no token",
+    "category": "auth",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 1
+    },
+    "setup": [],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T037",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "invalid token",
+    "category": "auth",
+    "auth": "invalid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 1
+    },
+    "setup": [],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T038",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "nonexistent product_id",
+    "category": "not_found",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 99999,
+      "quantity": 1
+    },
+    "setup": [],
+    "expected_status": 404,
+    "source": "rule"
+  },
+  {
+    "id": "T039",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "quantity above allowed maximum",
+    "category": "business",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 999999
+    },
+    "setup": [],
+    "expected_status": 400,
+    "source": "rule"
+  },
+  {
+    "id": "T040",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "quantity greater than stock",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 2
+    },
+    "setup": [],
+    "expected_status": 400,
+    "source": "llm"
+  },
+  {
+    "id": "T041",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "valid request (product_id=1)",
+    "category": "happy",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 1
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T042",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "valid request (product_id=2)",
+    "category": "happy",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 2
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T043",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "valid request (product_id=3)",
+    "category": "happy",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 3
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T044",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "no token",
+    "category": "auth",
+    "auth": "none",
+    "path_params": {
+      "product_id": 1
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T045",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "invalid token",
+    "category": "auth",
+    "auth": "invalid",
+    "path_params": {
+      "product_id": 1
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T046",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "nonexistent product_id",
+    "category": "not_found",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 99999
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 404,
+    "source": "rule"
+  },
+  {
+    "id": "T047",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "delete non-existent product_id",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": 10000
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T048",
+    "endpoint": "DELETE /cart/{product_id}",
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "name": "delete product_id with invalid format",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "product_id": "invalid_id"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T049",
+    "endpoint": "POST /orders",
+    "method": "POST",
+    "path": "/orders",
+    "name": "valid request",
+    "category": "happy",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 201,
+    "source": "rule"
+  },
+  {
+    "id": "T050",
+    "endpoint": "POST /orders",
+    "method": "POST",
+    "path": "/orders",
+    "name": "no token",
+    "category": "auth",
+    "auth": "none",
+    "path_params": {},
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T051",
+    "endpoint": "POST /orders",
+    "method": "POST",
+    "path": "/orders",
+    "name": "invalid token",
+    "category": "auth",
+    "auth": "invalid",
+    "path_params": {},
+    "query": {},
+    "body": null,
+    "setup": [
+      "fill_cart"
+    ],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T052",
+    "endpoint": "POST /orders",
+    "method": "POST",
+    "path": "/orders",
+    "name": "empty cart",
+    "category": "business",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": null,
+    "setup": [
+      "empty_cart"
+    ],
+    "expected_status": 400,
+    "source": "rule"
+  },
+  {
+    "id": "T053",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "valid request (order_id={{order_id}})",
+    "category": "happy",
+    "auth": "valid",
+    "path_params": {
+      "order_id": "{{order_id}}"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 200,
+    "source": "rule"
+  },
+  {
+    "id": "T054",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "no token",
+    "category": "auth",
+    "auth": "none",
+    "path_params": {
+      "order_id": "{{order_id}}"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T055",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "invalid token",
+    "category": "auth",
+    "auth": "invalid",
+    "path_params": {
+      "order_id": "{{order_id}}"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 401,
+    "source": "rule"
+  },
+  {
+    "id": "T056",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "nonexistent order_id",
+    "category": "not_found",
+    "auth": "valid",
+    "path_params": {
+      "order_id": "nonexistent"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 404,
+    "source": "rule"
+  },
+  {
+    "id": "T057",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "other user's resource",
+    "category": "forbidden",
+    "auth": "other_user",
+    "path_params": {
+      "order_id": "{{order_id}}"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 403,
+    "source": "rule"
+  },
+  {
+    "id": "T058",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "viewing another user's order",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "order_id": "12345"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 403,
+    "source": "llm"
+  },
+  {
+    "id": "T059",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "order does not exist",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "order_id": "nonexistent_order"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 404,
+    "source": "llm"
+  }
+]

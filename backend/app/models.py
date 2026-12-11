@@ -1,5 +1,4 @@
-
-from typing import Optional, Literal
+from typing import Any, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -79,3 +78,38 @@ class LLMCase(BaseModel):
 
 class LLMCases(BaseModel):
     cases: list[LLMCase] = Field(default_factory=list)
+
+class TestResult(BaseModel):
+    test_id: str
+    endpoint: str
+    name: str
+    category: str
+    source: str
+    method: str
+    auth: str
+    url: str = ""
+    request_body: Optional[dict] = None
+    expected_status: int
+    actual_status: Optional[int] = None
+    status_match: bool = False
+    response_time_ms: float = 0.0
+    timings_ms: list[float] = Field(default_factory=list)
+    response_body: Any = None
+    setup_cart: dict = Field(default_factory=dict)
+    error: Optional[str] = None
+
+class Bug(BaseModel):
+    bug_id: str = ""
+    endpoint: str
+    kind: str
+    severity: str
+    title: str
+    varied: list[str] = Field(default_factory=list)
+    test_ids: list[str] = Field(default_factory=list)
+    sources: list[str] = Field(default_factory=list)
+    evidence: dict = Field(default_factory=dict)
+    root_cause: str = ""
+    suggested_fix: str = ""
+    explained_by: str = "none"
+
+

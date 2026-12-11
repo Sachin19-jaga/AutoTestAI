@@ -14,3 +14,4 @@ jinja2
 sqlalchemy
 playwright
 python-dotenv
+jsonschema

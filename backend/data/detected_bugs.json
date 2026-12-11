@@ -1,0 +1,710 @@
+[
+  {
+    "bug_id": "D01",
+    "endpoint": "GET /orders/{order_id}",
+    "kind": "access_control_bypass",
+    "severity": "critical",
+    "title": "Access control not enforced when auth varies (expected 403, got 200)",
+    "varied": [
+      "auth"
+    ],
+    "test_ids": [
+      "T057"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T057",
+      "test_name": "other user's resource",
+      "auth": "other_user",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "order_id": "{{order_id}}"
+      },
+      "setup": [
+        "create_order"
+      ],
+      "expected_status": 403,
+      "actual_status": 200,
+      "response_snippet": "{\"order_id\": \"88cfc2e1\", \"user\": \"user@test.com\", \"items\": {\"1\": 2}, \"total\": 55000.0, \"status\": \"created\"}",
+      "detail": "expected 403, got 200"
+    },
+    "root_cause": "The access control check is bypassed since the request uses a Bearer token from another user, leading to a 200 OK response instead of a 403 Forbidden.",
+    "suggested_fix": "Ensure that the access control middleware verifies the user's permissions and raises a 403 Forbidden if the user does not have access to the specified order.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D02",
+    "endpoint": "POST /cart",
+    "kind": "auth_bypass",
+    "severity": "critical",
+    "title": "Authentication not enforced when auth varies (expected 401, got 201)",
+    "varied": [
+      "auth"
+    ],
+    "test_ids": [
+      "T036",
+      "T037"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T036",
+      "test_name": "no token",
+      "auth": "none",
+      "request_body": {
+        "product_id": 1,
+        "quantity": 1
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 401,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"1\": 1}}",
+      "detail": "expected 401, got 201"
+    },
+    "root_cause": "The API does not enforce that the 'auth' field is set to 'Bearer' or higher to validate the Bearer token, allowing a non-authenticated request to bypass authentication and proceed with adding an item to the cart.",
+    "suggested_fix": "Ensure that the API checks and validates the 'auth' field to require a valid authentication method (e.g., Bearer) before processing the request, returning a 401 Unauthorized response for invalid authentication.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D03",
+    "endpoint": "POST /login",
+    "kind": "auth_bypass",
+    "severity": "critical",
+    "title": "Authentication not enforced when body.password varies (expected 401, got 200)",
+    "varied": [
+      "body.password"
+    ],
+    "test_ids": [
+      "T011"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T011",
+      "test_name": "wrong password",
+      "auth": "none",
+      "request_body": {
+        "email": "user@test.com",
+        "password": "WrongPass999"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 401,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"f25d2c734ee346e7a6b017b1c1d88830\", \"email\": \"user@test.com\"}",
+      "detail": "expected 401, got 200"
+    },
+    "root_cause": "The login endpoint does not validate the 'auth' field and always returns a 200 response, bypassing the authentication check.",
+    "suggested_fix": "Add validation for the 'auth' field in the login endpoint to ensure it is set to 'valid' and handle incorrect credentials with a 401 response.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D04",
+    "endpoint": "POST /cart",
+    "kind": "missing_business_rule",
+    "severity": "high",
+    "title": "Business rule not enforced for body.quantity (expected 400, got 201)",
+    "varied": [
+      "body.quantity"
+    ],
+    "test_ids": [
+      "T039",
+      "T040"
+    ],
+    "sources": [
+      "llm",
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T039",
+      "test_name": "quantity above allowed maximum",
+      "auth": "valid",
+      "request_body": {
+        "product_id": 1,
+        "quantity": 999999
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 400,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"1\": 999999}}",
+      "detail": "expected 400, got 201"
+    },
+    "root_cause": "The API does not enforce that the quantity is within the product's stock limits, leading to a successful 201 response instead of a 400 error.",
+    "suggested_fix": "Add validation to check if the quantity is within the product's stock limits before processing the request. If not, return a 400 Bad Request with appropriate error message.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D05",
+    "endpoint": "POST /orders",
+    "kind": "invariant_violation",
+    "severity": "high",
+    "title": "Inconsistent response data: order total is 55000.0 but the items are worth 110000.0",
+    "varied": [],
+    "test_ids": [
+      "T049"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T049",
+      "test_name": "valid request",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {},
+      "setup": [
+        "fill_cart"
+      ],
+      "expected_status": 201,
+      "actual_status": 201,
+      "response_snippet": "{\"order_id\": \"778a791d\", \"user\": \"user@test.com\", \"items\": {\"1\": 2}, \"total\": 55000.0, \"status\": \"created\"}",
+      "detail": "order total is 55000.0 but the items are worth 110000.0"
+    },
+    "root_cause": "The calculation of the order total does not match the sum of the prices multiplied by the quantities of all items in the cart.",
+    "suggested_fix": "Ensure that the total order amount is correctly calculated by iterating through each item in the cart and summing up the product of price and quantity.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D06",
+    "endpoint": "POST /orders",
+    "kind": "missing_business_rule",
+    "severity": "high",
+    "title": "Business rule not enforced for setup (expected 400, got 201)",
+    "varied": [
+      "setup"
+    ],
+    "test_ids": [
+      "T052"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T052",
+      "test_name": "empty cart",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {},
+      "setup": [
+        "empty_cart"
+      ],
+      "expected_status": 400,
+      "actual_status": 201,
+      "response_snippet": "{\"order_id\": \"756141b7\", \"user\": \"user@test.com\", \"items\": {}, \"total\": 0, \"status\": \"created\"}",
+      "detail": "expected 400, got 201"
+    },
+    "root_cause": "The API does not enforce that the cart is not empty before creating an order, leading to a successful 201 response instead of a 400.",
+    "suggested_fix": "Add a validation check to ensure the cart is not empty before processing the order creation request. Return a 400 Bad Request if the cart is empty.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D07",
+    "endpoint": "DELETE /cart/{product_id}",
+    "kind": "missing_existence_check",
+    "severity": "medium",
+    "title": "Missing existence check for path.product_id (expected 404, got 200)",
+    "varied": [
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T046",
+      "T047"
+    ],
+    "sources": [
+      "llm",
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T046",
+      "test_name": "nonexistent product_id",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": 99999
+      },
+      "setup": [
+        "fill_cart"
+      ],
+      "expected_status": 404,
+      "actual_status": 200,
+      "response_snippet": "{\"message\": \"Removed from cart\"}",
+      "detail": "expected 404, got 200"
+    },
+    "root_cause": "The DELETE endpoint does not verify if the product_id exists in the cart before processing the request, hence returning a 200 OK instead of a 404 Not Found.",
+    "suggested_fix": "Add a check to verify if the product_id exists in the cart before processing the DELETE request, returning a 404 Not Found if the product is not found.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D08",
+    "endpoint": "GET /products",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for query.limit (expected 422, got 200)",
+    "varied": [
+      "query.limit"
+    ],
+    "test_ids": [
+      "T017",
+      "T018"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T017",
+      "test_name": "limit=0",
+      "auth": "none",
+      "request_body": null,
+      "query": {
+        "limit": 0
+      },
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "[]",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "The API does not enforce that the 'limit' parameter is a positive integer as specified in the spec.",
+    "suggested_fix": "Add a validation layer that checks if the 'limit' parameter is a positive integer before processing the request. Return a 422 Unprocessable Entity if the limit is invalid.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D09",
+    "endpoint": "GET /products",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for auth, query.limit (expected 422, got 200)",
+    "varied": [
+      "auth",
+      "query.limit"
+    ],
+    "test_ids": [
+      "T019",
+      "T020"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T019",
+      "test_name": "negative limit",
+      "auth": "valid",
+      "request_body": null,
+      "query": {
+        "limit": -1
+      },
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "[{\"id\": 1, \"name\": \"Laptop\", \"price\": 55000.0, \"stock\": 10}, {\"id\": 2, \"name\": \"Phone\", \"price\": 20000.0, \"stock\": 25}]",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "The handler does not validate that the 'limit' parameter is a positive integer before processing the request.",
+    "suggested_fix": "Add a validation check to ensure the 'limit' parameter is a positive integer before proceeding with the request logic.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D10",
+    "endpoint": "GET /products",
+    "kind": "slow_response",
+    "severity": "medium",
+    "title": "Intermittent slow responses: 4 of 16 samples took over 1500 ms (max 2660 ms)",
+    "varied": [],
+    "test_ids": [
+      "T015",
+      "T017"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T015",
+      "test_name": "valid request",
+      "auth": "none",
+      "request_body": null,
+      "query": {
+        "limit": 5
+      },
+      "path_params": {},
+      "setup": [],
+      "expected_status": 200,
+      "actual_status": 200,
+      "response_snippet": "[{\"id\": 1, \"name\": \"Laptop\", \"price\": 55000.0, \"stock\": 10}, {\"id\": 2, \"name\": \"Phone\", \"price\": 20000.0, \"stock\": 25}, {\"id\": 3, \"name\": \"Headphones\", \"price\": 1500.0, \"stock\": 5}]",
+      "detail": "4 of 16 samples took over 1500 ms (max 2660 ms)"
+    },
+    "root_cause": "The validation for the 'limit' parameter is not being applied, causing the API to return a large number of products which slows down the response time.",
+    "suggested_fix": "Add a validation check for the 'limit' parameter in the API handler to ensure it is a positive integer greater than or equal to 1, and return a 422 Unprocessable Entity for invalid values.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D11",
+    "endpoint": "GET /products/{product_id}",
+    "kind": "schema_mismatch",
+    "severity": "medium",
+    "title": "Response does not match the documented schema: price: '20000.0' is not of type 'number'",
+    "varied": [
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T023"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T023",
+      "test_name": "valid request (product_id=2)",
+      "auth": "none",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": 2
+      },
+      "setup": [],
+      "expected_status": 200,
+      "actual_status": 200,
+      "response_snippet": "{\"id\": 2, \"name\": \"Phone\", \"price\": \"20000.0\", \"stock\": 25}",
+      "detail": "price: '20000.0' is not of type 'number'"
+    },
+    "root_cause": "The API response body contains a price value as a string '20000.0' instead of a number, which does not match the expected schema.",
+    "suggested_fix": "Ensure that the price field in the API response is of type 'number' by converting the string to a number or validating the input to ensure the price is a number.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D12",
+    "endpoint": "GET /products/{product_id}",
+    "kind": "unhandled_error",
+    "severity": "medium",
+    "title": "Server error 500 instead of 404 when path.product_id varies",
+    "varied": [
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T025"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T025",
+      "test_name": "nonexistent product_id",
+      "auth": "none",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": 99999
+      },
+      "setup": [],
+      "expected_status": 404,
+      "actual_status": 500,
+      "response_snippet": "\"Internal Server Error\"",
+      "detail": "expected 404, got 500"
+    },
+    "root_cause": "The handler does not properly handle the case where the requested product_id does not exist, leading to a 500 Internal Server Error instead of the expected 404 Not Found.",
+    "suggested_fix": "Add a check to verify if the product_id exists in the database before processing the request. Return a 404 Not Found if the product is not found.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D13",
+    "endpoint": "GET /products/{product_id}",
+    "kind": "unhandled_error",
+    "severity": "medium",
+    "title": "Server error 500 instead of 404 when auth, path.product_id varies",
+    "varied": [
+      "auth",
+      "path.product_id"
+    ],
+    "test_ids": [
+      "T027",
+      "T028"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T027",
+      "test_name": "negative product_id",
+      "auth": "valid",
+      "request_body": null,
+      "query": {},
+      "path_params": {
+        "product_id": -1
+      },
+      "setup": [],
+      "expected_status": 404,
+      "actual_status": 500,
+      "response_snippet": "\"Internal Server Error\"",
+      "detail": "expected 404, got 500"
+    },
+    "root_cause": "The API does not handle the case where the requested product_id is a negative number, leading to a server error.",
+    "suggested_fix": "Add a check in the API handler to validate that the product_id is a positive integer before attempting to fetch the product.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D14",
+    "endpoint": "POST /cart",
+    "kind": "missing_existence_check",
+    "severity": "medium",
+    "title": "Missing existence check for body.product_id (expected 404, got 201)",
+    "varied": [
+      "body.product_id"
+    ],
+    "test_ids": [
+      "T038"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T038",
+      "test_name": "nonexistent product_id",
+      "auth": "valid",
+      "request_body": {
+        "product_id": 99999,
+        "quantity": 1
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 404,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"99999\": 1}}",
+      "detail": "expected 404, got 201"
+    },
+    "root_cause": "The API does not verify that the product_id exists before processing the request, leading to a successful 201 response instead of the expected 404.",
+    "suggested_fix": "Add a check to verify that the product_id exists in the database before proceeding with the request. If the product_id does not exist, return a 404 Not Found response.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D15",
+    "endpoint": "POST /cart",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for body.quantity (expected 422, got 201)",
+    "varied": [
+      "body.quantity"
+    ],
+    "test_ids": [
+      "T034",
+      "T035"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T034",
+      "test_name": "quantity=0",
+      "auth": "valid",
+      "request_body": {
+        "product_id": 1,
+        "quantity": 0
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 201,
+      "response_snippet": "{\"message\": \"Added to cart\", \"cart\": {\"1\": 0}}",
+      "detail": "expected 422, got 201"
+    },
+    "root_cause": "The API handler does not enforce the validation rule that quantity must be at least 1 and not exceed product stock, leading to a successful 201 response instead of the expected 400 response.",
+    "suggested_fix": "Add validation logic to check that the quantity is at least 1 and does not exceed the product stock before processing the request. This can be implemented by checking the quantity against the product's stock level and throwing a 400 Bad Request if the quantity is invalid.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D16",
+    "endpoint": "POST /login",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for body.email (expected 422, got 200)",
+    "varied": [
+      "body.email"
+    ],
+    "test_ids": [
+      "T004"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T004",
+      "test_name": "empty email",
+      "auth": "none",
+      "request_body": {
+        "email": "",
+        "password": "pass1234"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"26d9159a95de40ddac4f777b5a1b4725\", \"email\": \"guest\"}",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "The handler does not validate that the email provided is a valid email address and does not check that the password is at least 8 characters long.",
+    "suggested_fix": "Add validation for the email format and password length in the request model to ensure the input meets the required criteria.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D17",
+    "endpoint": "POST /login",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for body.password (expected 422, got 200)",
+    "varied": [
+      "body.password"
+    ],
+    "test_ids": [
+      "T008",
+      "T009"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T008",
+      "test_name": "empty password",
+      "auth": "none",
+      "request_body": {
+        "email": "user@test.com",
+        "password": ""
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"751f490a8b85444d8469f30f0ad0562e\", \"email\": \"user@test.com\"}",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "The handler does not enforce the requirement that the password must be at least 8 characters long.",
+    "suggested_fix": "Add a validation check in the handler to ensure the password length is at least 8 characters before proceeding with the login process.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D18",
+    "endpoint": "POST /login",
+    "kind": "missing_validation",
+    "severity": "medium",
+    "title": "Invalid input accepted for auth, body.email, body.password (expected 422, got 200)",
+    "varied": [
+      "auth",
+      "body.email",
+      "body.password"
+    ],
+    "test_ids": [
+      "T012"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T012",
+      "test_name": "empty email",
+      "auth": "valid",
+      "request_body": {
+        "email": "",
+        "password": "password123"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 200,
+      "response_snippet": "{\"token\": \"aec178bf9f894555a81b38468f52f429\", \"email\": \"guest\"}",
+      "detail": "expected 422, got 200"
+    },
+    "root_cause": "The handler does not enforce that the email provided is a valid email address and returns a 200 status code instead of 422 for an invalid input.",
+    "suggested_fix": "Add validation to check if the email provided is a valid email address and return a 422 Unprocessable Entity status code for invalid inputs.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D19",
+    "endpoint": "POST /login",
+    "kind": "wrong_status_code",
+    "severity": "low",
+    "title": "Wrong status code for body.email: expected 422, got 401",
+    "varied": [
+      "body.email"
+    ],
+    "test_ids": [
+      "T005"
+    ],
+    "sources": [
+      "rule"
+    ],
+    "evidence": {
+      "test_id": "T005",
+      "test_name": "email invalid format",
+      "auth": "none",
+      "request_body": {
+        "email": "not-an-email",
+        "password": "pass1234"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 401,
+      "response_snippet": "{\"detail\": \"Invalid credentials\"}",
+      "detail": "expected 422, got 401"
+    },
+    "root_cause": "The API does not properly handle the validation error and returns a 401 status code instead of the expected 422.",
+    "suggested_fix": "Ensure that the API returns a 422 Unprocessable Entity status code for invalid input, including email validation failures.",
+    "explained_by": "llm"
+  },
+  {
+    "bug_id": "D20",
+    "endpoint": "POST /login",
+    "kind": "wrong_status_code",
+    "severity": "low",
+    "title": "Wrong status code for auth, body.email, body.password: expected 422, got 401",
+    "varied": [
+      "auth",
+      "body.email",
+      "body.password"
+    ],
+    "test_ids": [
+      "T013",
+      "T014"
+    ],
+    "sources": [
+      "llm"
+    ],
+    "evidence": {
+      "test_id": "T013",
+      "test_name": "invalid email format",
+      "auth": "valid",
+      "request_body": {
+        "email": "invalid-email",
+        "password": "password123"
+      },
+      "query": {},
+      "path_params": {},
+      "setup": [],
+      "expected_status": 422,
+      "actual_status": 401,
+      "response_snippet": "{\"detail\": \"Invalid credentials\"}",
+      "detail": "expected 422, got 401"
+    },
+    "root_cause": "The handler does not properly distinguish between a wrong credentials error and an invalid input error, leading to a 401 status code instead of the expected 422.",
+    "suggested_fix": "Add validation logic to differentiate between wrong credentials and invalid input, ensuring that a 422 status code is returned for invalid input scenarios.",
+    "explained_by": "llm"
+  }
+]

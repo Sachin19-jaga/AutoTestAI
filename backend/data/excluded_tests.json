@@ -1,0 +1,12 @@
+[
+  {
+    "id": "T026",
+    "source": "llm",
+    "reason": "Empty product_id generated /products/, which is the product-list route."
+  },
+  {
+    "id": "T058",
+    "source": "llm",
+    "reason": "Used order_id 12345, which did not exist. It tested a nonexistent order instead of another user's order."
+  }
+]

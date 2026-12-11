@@ -38,6 +38,14 @@ BAD_ID = {
 }
 
 
+# Reject empty path parameter values
+def _has_empty(d: dict) -> bool:
+    return any(
+        v is None or (isinstance(v, str) and not v.strip())
+        for v in d.values()
+    )
+
+
 def _valid(p):
     return SEED.get(p.name, TYPE_DEFAULTS.get(p.type, "test"))
 
@@ -384,7 +392,6 @@ def llm_cases(
                 "Return corrected JSON only."
             )
 
-            # Uses your existing Ollama get_llm function
             raw = llm(p)
             parsed = LLMCases.model_validate(json.loads(raw))
             break
@@ -403,6 +410,11 @@ def llm_cases(
     out = []
 
     for c in parsed.cases[:3]:
+
+        # Reject empty path values such as product_id=""
+        if _has_empty(c.path_params):
+            print(f"  Skipping LLM case with empty path parameter: {c.name}")
+            continue
 
         if c.body and not set(c.body) <= allowed_body:
             continue
