@@ -1,0 +1,28 @@
+[
+  {"id": "M01", "endpoint": "POST /login", "method": "POST", "path": "/login", "name": "valid login", "category": "happy", "auth": "none", "body": {"email": "user@test.com", "password": "pass1234"}, "expected_status": 200, "source": "manual"},
+  {"id": "M02", "endpoint": "POST /login", "method": "POST", "path": "/login", "name": "wrong password", "category": "negative", "auth": "none", "body": {"email": "user@test.com", "password": "wrongpass1"}, "expected_status": 401, "source": "manual"},
+  {"id": "M03", "endpoint": "POST /login", "method": "POST", "path": "/login", "name": "missing password", "category": "negative", "auth": "none", "body": {"email": "user@test.com"}, "expected_status": 422, "source": "manual"},
+  {"id": "M04", "endpoint": "POST /login", "method": "POST", "path": "/login", "name": "invalid email format", "category": "negative", "auth": "none", "body": {"email": "not-an-email", "password": "pass1234"}, "expected_status": 422, "source": "manual"},
+
+  {"id": "M05", "endpoint": "GET /products", "method": "GET", "path": "/products", "name": "list products", "category": "happy", "auth": "none", "expected_status": 200, "source": "manual"},
+  {"id": "M06", "endpoint": "GET /products", "method": "GET", "path": "/products", "name": "limit zero", "category": "negative", "auth": "none", "query": {"limit": 0}, "expected_status": 422, "source": "manual"},
+
+  {"id": "M07", "endpoint": "GET /products/{product_id}", "method": "GET", "path": "/products/{product_id}", "name": "get product 1", "category": "happy", "auth": "none", "path_params": {"product_id": 1}, "expected_status": 200, "source": "manual"},
+  {"id": "M08", "endpoint": "GET /products/{product_id}", "method": "GET", "path": "/products/{product_id}", "name": "nonexistent product", "category": "negative", "auth": "none", "path_params": {"product_id": 9999}, "expected_status": 404, "source": "manual"},
+
+  {"id": "M09", "endpoint": "POST /cart", "method": "POST", "path": "/cart", "name": "add item to cart", "category": "happy", "auth": "valid", "body": {"product_id": 1, "quantity": 1}, "expected_status": 201, "source": "manual"},
+  {"id": "M10", "endpoint": "POST /cart", "method": "POST", "path": "/cart", "name": "add item without token", "category": "negative", "auth": "none", "body": {"product_id": 1, "quantity": 1}, "expected_status": 401, "source": "manual"},
+  {"id": "M11", "endpoint": "POST /cart", "method": "POST", "path": "/cart", "name": "add nonexistent product", "category": "negative", "auth": "valid", "body": {"product_id": 9999, "quantity": 1}, "expected_status": 404, "source": "manual"},
+  {"id": "M12", "endpoint": "POST /cart", "method": "POST", "path": "/cart", "name": "quantity zero", "category": "negative", "auth": "valid", "body": {"product_id": 1, "quantity": 0}, "expected_status": 422, "source": "manual"},
+  {"id": "M13", "endpoint": "POST /cart", "method": "POST", "path": "/cart", "name": "quantity above stock", "category": "negative", "auth": "valid", "body": {"product_id": 1, "quantity": 100}, "expected_status": 400, "source": "manual"},
+
+  {"id": "M14", "endpoint": "DELETE /cart/{product_id}", "method": "DELETE", "path": "/cart/{product_id}", "name": "remove item from cart", "category": "happy", "auth": "valid", "path_params": {"product_id": 1}, "setup": ["fill_cart"], "expected_status": 200, "source": "manual"},
+  {"id": "M15", "endpoint": "DELETE /cart/{product_id}", "method": "DELETE", "path": "/cart/{product_id}", "name": "remove item not in cart", "category": "negative", "auth": "valid", "path_params": {"product_id": 3}, "expected_status": 404, "source": "manual"},
+
+  {"id": "M16", "endpoint": "POST /orders", "method": "POST", "path": "/orders", "name": "create order from cart", "category": "happy", "auth": "valid", "setup": ["fill_cart"], "expected_status": 201, "source": "manual"},
+  {"id": "M17", "endpoint": "POST /orders", "method": "POST", "path": "/orders", "name": "create order with empty cart", "category": "negative", "auth": "valid", "setup": ["empty_cart"], "expected_status": 400, "source": "manual"},
+
+  {"id": "M18", "endpoint": "GET /orders/{order_id}", "method": "GET", "path": "/orders/{order_id}", "name": "view own order", "category": "happy", "auth": "valid", "path_params": {"order_id": "{{order_id}}"}, "setup": ["create_order"], "expected_status": 200, "source": "manual"},
+  {"id": "M19", "endpoint": "GET /orders/{order_id}", "method": "GET", "path": "/orders/{order_id}", "name": "nonexistent order", "category": "negative", "auth": "valid", "path_params": {"order_id": "nonexistent"}, "expected_status": 404, "source": "manual"},
+  {"id": "M20", "endpoint": "GET /orders/{order_id}", "method": "GET", "path": "/orders/{order_id}", "name": "view another user's order", "category": "negative", "auth": "other_user", "path_params": {"order_id": "{{order_id}}"}, "setup": ["create_order"], "expected_status": 403, "source": "manual"}
+]

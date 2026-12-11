@@ -31,3 +31,12 @@ chroma_db/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Additional generated files
+.venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated test run history
+backend/data/runs/

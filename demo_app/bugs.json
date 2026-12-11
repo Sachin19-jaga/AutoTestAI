@@ -1,0 +1,16 @@
+[
+  {"id": "B01", "method": "POST", "path": "/login", "type": "auth", "severity": "critical", "description": "Password is never checked; wrong password returns 200 with token"},
+  {"id": "B02", "method": "POST", "path": "/login", "type": "validation", "severity": "high", "description": "Empty email is accepted and returns a guest token"},
+  {"id": "B03", "method": "GET", "path": "/products/{product_id}", "type": "error_handling", "severity": "medium", "description": "Non-existent product returns 500 instead of 404"},
+  {"id": "B04", "method": "GET", "path": "/products", "type": "validation", "severity": "low", "description": "Negative or zero limit is accepted instead of 422"},
+  {"id": "B05", "method": "GET", "path": "/products", "type": "performance", "severity": "medium", "description": "About 20% of requests take 2-3 seconds"},
+  {"id": "B06", "method": "GET", "path": "/products/{product_id}", "type": "schema", "severity": "medium", "description": "Product 2 returns price as a string instead of a number"},
+  {"id": "B07", "method": "POST", "path": "/cart", "type": "validation", "severity": "high", "description": "Negative or zero quantity is accepted"},
+  {"id": "B08", "method": "POST", "path": "/cart", "type": "business_logic", "severity": "medium", "description": "Quantity above available stock is accepted"},
+  {"id": "B09", "method": "POST", "path": "/cart", "type": "error_handling", "severity": "medium", "description": "Non-existent product_id is accepted instead of 404"},
+  {"id": "B10", "method": "POST", "path": "/cart", "type": "auth", "severity": "critical", "description": "Request without a token is accepted instead of 401"},
+  {"id": "B11", "method": "DELETE", "path": "/cart/{product_id}", "type": "error_handling", "severity": "low", "description": "Removing an item not in the cart returns 200 instead of 404"},
+  {"id": "B12", "method": "POST", "path": "/orders", "type": "business_logic", "severity": "high", "description": "Order can be created with an empty cart instead of 400"},
+  {"id": "B13", "method": "POST", "path": "/orders", "type": "business_logic", "severity": "high", "description": "Order total ignores item quantity"},
+  {"id": "B14", "method": "GET", "path": "/orders/{order_id}", "type": "security", "severity": "critical", "description": "Any user can read another user's order instead of 403"}
+]

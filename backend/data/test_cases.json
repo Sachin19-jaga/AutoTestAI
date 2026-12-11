@@ -22,7 +22,7 @@
     "endpoint": "POST /login",
     "method": "POST",
     "path": "/login",
-    "name": "missing email",
+    "name": "missing required field email",
     "category": "missing_field",
     "auth": "none",
     "path_params": {},
@@ -39,7 +39,7 @@
     "endpoint": "POST /login",
     "method": "POST",
     "path": "/login",
-    "name": "email wrong type",
+    "name": "wrong type for email",
     "category": "wrong_type",
     "auth": "none",
     "path_params": {},
@@ -57,43 +57,7 @@
     "endpoint": "POST /login",
     "method": "POST",
     "path": "/login",
-    "name": "empty email",
-    "category": "empty",
-    "auth": "none",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "",
-      "password": "pass1234"
-    },
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T005",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "email invalid format",
-    "category": "validation",
-    "auth": "none",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "not-an-email",
-      "password": "pass1234"
-    },
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T006",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "missing password",
+    "name": "missing required field password",
     "category": "missing_field",
     "auth": "none",
     "path_params": {},
@@ -106,11 +70,11 @@
     "source": "rule"
   },
   {
-    "id": "T007",
+    "id": "T005",
     "endpoint": "POST /login",
     "method": "POST",
     "path": "/login",
-    "name": "password wrong type",
+    "name": "wrong type for password",
     "category": "wrong_type",
     "auth": "none",
     "path_params": {},
@@ -124,125 +88,35 @@
     "source": "rule"
   },
   {
-    "id": "T008",
+    "id": "T006",
     "endpoint": "POST /login",
     "method": "POST",
     "path": "/login",
-    "name": "empty password",
-    "category": "empty",
-    "auth": "none",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "user@test.com",
-      "password": ""
-    },
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T009",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "password shorter than 8",
-    "category": "boundary",
-    "auth": "none",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "user@test.com",
-      "password": "aaaaaaa"
-    },
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T010",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "unknown email",
-    "category": "auth",
-    "auth": "none",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "nobody@test.com",
-      "password": "pass1234"
-    },
-    "setup": [],
-    "expected_status": 401,
-    "source": "rule"
-  },
-  {
-    "id": "T011",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "wrong password",
-    "category": "auth",
-    "auth": "none",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "user@test.com",
-      "password": "WrongPass999"
-    },
-    "setup": [],
-    "expected_status": 401,
-    "source": "rule"
-  },
-  {
-    "id": "T012",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "empty email",
-    "category": "llm_edge",
-    "auth": "valid",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "email": "",
-      "password": "password123"
-    },
-    "setup": [],
-    "expected_status": 422,
-    "source": "llm"
-  },
-  {
-    "id": "T013",
-    "endpoint": "POST /login",
-    "method": "POST",
-    "path": "/login",
-    "name": "invalid email format",
+    "name": "Invalid Email Format",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
     "query": {},
     "body": {
       "email": "invalid-email",
-      "password": "password123"
+      "password": "pass1234"
     },
     "setup": [],
     "expected_status": 422,
     "source": "llm"
   },
   {
-    "id": "T014",
+    "id": "T007",
     "endpoint": "POST /login",
     "method": "POST",
     "path": "/login",
-    "name": "password less than 8 characters",
+    "name": "Invalid Password Length",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
     "query": {},
     "body": {
-      "email": "test@example.com",
+      "email": "user@test.com",
       "password": "pass"
     },
     "setup": [],
@@ -250,7 +124,25 @@
     "source": "llm"
   },
   {
-    "id": "T015",
+    "id": "T008",
+    "endpoint": "POST /login",
+    "method": "POST",
+    "path": "/login",
+    "name": "Missing Email",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "email": "user@test.com",
+      "password": "pass1234"
+    },
+    "setup": [],
+    "expected_status": 422,
+    "source": "llm"
+  },
+  {
+    "id": "T009",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
@@ -259,7 +151,7 @@
     "auth": "none",
     "path_params": {},
     "query": {
-      "limit": 5
+      "limit": 10
     },
     "body": null,
     "setup": [],
@@ -267,16 +159,16 @@
     "source": "rule"
   },
   {
-    "id": "T016",
+    "id": "T010",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
-    "name": "limit wrong type",
+    "name": "wrong query type for limit",
     "category": "wrong_type",
     "auth": "none",
     "path_params": {},
     "query": {
-      "limit": "abc"
+      "limit": "invalid-number"
     },
     "body": null,
     "setup": [],
@@ -284,45 +176,28 @@
     "source": "rule"
   },
   {
-    "id": "T017",
-    "endpoint": "GET /products",
-    "method": "GET",
-    "path": "/products",
-    "name": "limit=0",
-    "category": "boundary",
-    "auth": "none",
-    "path_params": {},
-    "query": {
-      "limit": 0
-    },
-    "body": null,
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T018",
-    "endpoint": "GET /products",
-    "method": "GET",
-    "path": "/products",
-    "name": "limit=-1",
-    "category": "boundary",
-    "auth": "none",
-    "path_params": {},
-    "query": {
-      "limit": -1
-    },
-    "body": null,
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T019",
+    "id": "T011",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
     "name": "negative limit",
+    "category": "boundary",
+    "auth": "none",
+    "path_params": {},
+    "query": {
+      "limit": -1
+    },
+    "body": null,
+    "setup": [],
+    "expected_status": 422,
+    "source": "rule"
+  },
+  {
+    "id": "T012",
+    "endpoint": "GET /products",
+    "method": "GET",
+    "path": "/products",
+    "name": "Invalid limit value",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
@@ -335,11 +210,11 @@
     "source": "llm"
   },
   {
-    "id": "T020",
+    "id": "T013",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
-    "name": "zero limit",
+    "name": "Zero limit value",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
@@ -352,11 +227,11 @@
     "source": "llm"
   },
   {
-    "id": "T021",
+    "id": "T014",
     "endpoint": "GET /products",
     "method": "GET",
     "path": "/products",
-    "name": "non-integer limit",
+    "name": "Non-integer limit value",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
@@ -369,11 +244,11 @@
     "source": "llm"
   },
   {
-    "id": "T022",
+    "id": "T015",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
-    "name": "valid request (product_id=1)",
+    "name": "valid request with product_id=1",
     "category": "happy",
     "auth": "none",
     "path_params": {
@@ -386,11 +261,11 @@
     "source": "rule"
   },
   {
-    "id": "T023",
+    "id": "T016",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
-    "name": "valid request (product_id=2)",
+    "name": "valid request with product_id=2",
     "category": "happy",
     "auth": "none",
     "path_params": {
@@ -403,11 +278,11 @@
     "source": "rule"
   },
   {
-    "id": "T024",
+    "id": "T017",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
-    "name": "valid request (product_id=3)",
+    "name": "valid request with product_id=3",
     "category": "happy",
     "auth": "none",
     "path_params": {
@@ -420,7 +295,7 @@
     "source": "rule"
   },
   {
-    "id": "T025",
+    "id": "T018",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
@@ -437,11 +312,11 @@
     "source": "rule"
   },
   {
-    "id": "T027",
+    "id": "T019",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
-    "name": "negative product_id",
+    "name": "Invalid product_id with negative value",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {
@@ -450,28 +325,28 @@
     "query": {},
     "body": null,
     "setup": [],
-    "expected_status": 404,
+    "expected_status": 400,
     "source": "llm"
   },
   {
-    "id": "T028",
+    "id": "T020",
     "endpoint": "GET /products/{product_id}",
     "method": "GET",
     "path": "/products/{product_id}",
-    "name": "nonexistent product_id",
+    "name": "Invalid product_id with floating point value",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {
-      "product_id": 9999999999
+      "product_id": 3.14
     },
     "query": {},
     "body": null,
     "setup": [],
-    "expected_status": 404,
+    "expected_status": 400,
     "source": "llm"
   },
   {
-    "id": "T029",
+    "id": "T021",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
@@ -489,11 +364,11 @@
     "source": "rule"
   },
   {
-    "id": "T030",
+    "id": "T022",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "missing product_id",
+    "name": "missing required field product_id",
     "category": "missing_field",
     "auth": "valid",
     "path_params": {},
@@ -506,17 +381,17 @@
     "source": "rule"
   },
   {
-    "id": "T031",
+    "id": "T023",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "product_id wrong type",
+    "name": "wrong type for product_id",
     "category": "wrong_type",
     "auth": "valid",
     "path_params": {},
     "query": {},
     "body": {
-      "product_id": "abc",
+      "product_id": "invalid-number",
       "quantity": 1
     },
     "setup": [],
@@ -524,11 +399,11 @@
     "source": "rule"
   },
   {
-    "id": "T032",
+    "id": "T024",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "missing quantity",
+    "name": "missing required field quantity",
     "category": "missing_field",
     "auth": "valid",
     "path_params": {},
@@ -541,47 +416,29 @@
     "source": "rule"
   },
   {
-    "id": "T033",
+    "id": "T025",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "quantity wrong type",
+    "name": "wrong type for quantity",
     "category": "wrong_type",
     "auth": "valid",
     "path_params": {},
     "query": {},
     "body": {
       "product_id": 1,
-      "quantity": "abc"
+      "quantity": "invalid-number"
     },
     "setup": [],
     "expected_status": 422,
     "source": "rule"
   },
   {
-    "id": "T034",
+    "id": "T026",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "quantity=0",
-    "category": "boundary",
-    "auth": "valid",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "product_id": 1,
-      "quantity": 0
-    },
-    "setup": [],
-    "expected_status": 422,
-    "source": "rule"
-  },
-  {
-    "id": "T035",
-    "endpoint": "POST /cart",
-    "method": "POST",
-    "path": "/cart",
-    "name": "quantity=-1",
+    "name": "negative quantity",
     "category": "boundary",
     "auth": "valid",
     "path_params": {},
@@ -595,11 +452,11 @@
     "source": "rule"
   },
   {
-    "id": "T036",
+    "id": "T027",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "no token",
+    "name": "request without authentication",
     "category": "auth",
     "auth": "none",
     "path_params": {},
@@ -613,11 +470,11 @@
     "source": "rule"
   },
   {
-    "id": "T037",
+    "id": "T028",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "invalid token",
+    "name": "request with invalid authentication",
     "category": "auth",
     "auth": "invalid",
     "path_params": {},
@@ -631,65 +488,65 @@
     "source": "rule"
   },
   {
-    "id": "T038",
+    "id": "T029",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "nonexistent product_id",
-    "category": "not_found",
+    "name": "Invalid product_id",
+    "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
     "query": {},
     "body": {
-      "product_id": 99999,
+      "product_id": 999,
       "quantity": 1
     },
     "setup": [],
     "expected_status": 404,
-    "source": "rule"
+    "source": "llm"
   },
   {
-    "id": "T039",
+    "id": "T030",
     "endpoint": "POST /cart",
     "method": "POST",
     "path": "/cart",
-    "name": "quantity above allowed maximum",
-    "category": "business",
-    "auth": "valid",
-    "path_params": {},
-    "query": {},
-    "body": {
-      "product_id": 1,
-      "quantity": 999999
-    },
-    "setup": [],
-    "expected_status": 400,
-    "source": "rule"
-  },
-  {
-    "id": "T040",
-    "endpoint": "POST /cart",
-    "method": "POST",
-    "path": "/cart",
-    "name": "quantity greater than stock",
+    "name": "Invalid quantity",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {},
     "query": {},
     "body": {
       "product_id": 1,
-      "quantity": 2
+      "quantity": 0
     },
     "setup": [],
     "expected_status": 400,
     "source": "llm"
   },
   {
-    "id": "T041",
+    "id": "T031",
+    "endpoint": "POST /cart",
+    "method": "POST",
+    "path": "/cart",
+    "name": "Invalid quantity exceeding stock",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {},
+    "query": {},
+    "body": {
+      "product_id": 1,
+      "quantity": 101
+    },
+    "setup": [],
+    "expected_status": 400,
+    "source": "llm"
+  },
+  {
+    "id": "T032",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
-    "name": "valid request (product_id=1)",
+    "name": "valid request with product_id=1",
     "category": "happy",
     "auth": "valid",
     "path_params": {
@@ -704,11 +561,11 @@
     "source": "rule"
   },
   {
-    "id": "T042",
+    "id": "T033",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
-    "name": "valid request (product_id=2)",
+    "name": "valid request with product_id=2",
     "category": "happy",
     "auth": "valid",
     "path_params": {
@@ -723,11 +580,11 @@
     "source": "rule"
   },
   {
-    "id": "T043",
+    "id": "T034",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
-    "name": "valid request (product_id=3)",
+    "name": "valid request with product_id=3",
     "category": "happy",
     "auth": "valid",
     "path_params": {
@@ -742,11 +599,11 @@
     "source": "rule"
   },
   {
-    "id": "T044",
+    "id": "T035",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
-    "name": "no token",
+    "name": "request without authentication",
     "category": "auth",
     "auth": "none",
     "path_params": {
@@ -761,11 +618,11 @@
     "source": "rule"
   },
   {
-    "id": "T045",
+    "id": "T036",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
-    "name": "invalid token",
+    "name": "request with invalid authentication",
     "category": "auth",
     "auth": "invalid",
     "path_params": {
@@ -780,34 +637,15 @@
     "source": "rule"
   },
   {
-    "id": "T046",
+    "id": "T037",
     "endpoint": "DELETE /cart/{product_id}",
     "method": "DELETE",
     "path": "/cart/{product_id}",
-    "name": "nonexistent product_id",
-    "category": "not_found",
-    "auth": "valid",
-    "path_params": {
-      "product_id": 99999
-    },
-    "query": {},
-    "body": null,
-    "setup": [
-      "fill_cart"
-    ],
-    "expected_status": 404,
-    "source": "rule"
-  },
-  {
-    "id": "T047",
-    "endpoint": "DELETE /cart/{product_id}",
-    "method": "DELETE",
-    "path": "/cart/{product_id}",
-    "name": "delete non-existent product_id",
+    "name": "Invalid Product ID",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {
-      "product_id": 10000
+      "product_id": 999
     },
     "query": {},
     "body": null,
@@ -818,26 +656,7 @@
     "source": "llm"
   },
   {
-    "id": "T048",
-    "endpoint": "DELETE /cart/{product_id}",
-    "method": "DELETE",
-    "path": "/cart/{product_id}",
-    "name": "delete product_id with invalid format",
-    "category": "llm_edge",
-    "auth": "valid",
-    "path_params": {
-      "product_id": "invalid_id"
-    },
-    "query": {},
-    "body": null,
-    "setup": [
-      "fill_cart"
-    ],
-    "expected_status": 422,
-    "source": "llm"
-  },
-  {
-    "id": "T049",
+    "id": "T038",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
@@ -854,11 +673,11 @@
     "source": "rule"
   },
   {
-    "id": "T050",
+    "id": "T039",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
-    "name": "no token",
+    "name": "request without authentication",
     "category": "auth",
     "auth": "none",
     "path_params": {},
@@ -871,11 +690,11 @@
     "source": "rule"
   },
   {
-    "id": "T051",
+    "id": "T040",
     "endpoint": "POST /orders",
     "method": "POST",
     "path": "/orders",
-    "name": "invalid token",
+    "name": "request with invalid authentication",
     "category": "auth",
     "auth": "invalid",
     "path_params": {},
@@ -888,28 +707,11 @@
     "source": "rule"
   },
   {
-    "id": "T052",
-    "endpoint": "POST /orders",
-    "method": "POST",
-    "path": "/orders",
-    "name": "empty cart",
-    "category": "business",
-    "auth": "valid",
-    "path_params": {},
-    "query": {},
-    "body": null,
-    "setup": [
-      "empty_cart"
-    ],
-    "expected_status": 400,
-    "source": "rule"
-  },
-  {
-    "id": "T053",
+    "id": "T041",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
-    "name": "valid request (order_id={{order_id}})",
+    "name": "valid request with order_id={{order_id}}",
     "category": "happy",
     "auth": "valid",
     "path_params": {
@@ -924,11 +726,11 @@
     "source": "rule"
   },
   {
-    "id": "T054",
+    "id": "T042",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
-    "name": "no token",
+    "name": "request without authentication",
     "category": "auth",
     "auth": "none",
     "path_params": {
@@ -943,11 +745,11 @@
     "source": "rule"
   },
   {
-    "id": "T055",
+    "id": "T043",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
-    "name": "invalid token",
+    "name": "request with invalid authentication",
     "category": "auth",
     "auth": "invalid",
     "path_params": {
@@ -962,53 +764,15 @@
     "source": "rule"
   },
   {
-    "id": "T056",
+    "id": "T044",
     "endpoint": "GET /orders/{order_id}",
     "method": "GET",
     "path": "/orders/{order_id}",
-    "name": "nonexistent order_id",
-    "category": "not_found",
-    "auth": "valid",
-    "path_params": {
-      "order_id": "nonexistent"
-    },
-    "query": {},
-    "body": null,
-    "setup": [
-      "create_order"
-    ],
-    "expected_status": 404,
-    "source": "rule"
-  },
-  {
-    "id": "T057",
-    "endpoint": "GET /orders/{order_id}",
-    "method": "GET",
-    "path": "/orders/{order_id}",
-    "name": "other user's resource",
-    "category": "forbidden",
-    "auth": "other_user",
-    "path_params": {
-      "order_id": "{{order_id}}"
-    },
-    "query": {},
-    "body": null,
-    "setup": [
-      "create_order"
-    ],
-    "expected_status": 403,
-    "source": "rule"
-  },
-  {
-    "id": "T059",
-    "endpoint": "GET /orders/{order_id}",
-    "method": "GET",
-    "path": "/orders/{order_id}",
-    "name": "order does not exist",
+    "name": "Invalid order_id",
     "category": "llm_edge",
     "auth": "valid",
     "path_params": {
-      "order_id": "nonexistent_order"
+      "order_id": "invalid-order-id"
     },
     "query": {},
     "body": null,
@@ -1016,6 +780,25 @@
       "create_order"
     ],
     "expected_status": 404,
+    "source": "llm"
+  },
+  {
+    "id": "T045",
+    "endpoint": "GET /orders/{order_id}",
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "name": "Invalid authorization header",
+    "category": "llm_edge",
+    "auth": "valid",
+    "path_params": {
+      "order_id": "123"
+    },
+    "query": {},
+    "body": null,
+    "setup": [
+      "create_order"
+    ],
+    "expected_status": 401,
     "source": "llm"
   }
 ]

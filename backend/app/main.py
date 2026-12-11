@@ -34,9 +34,29 @@ def _validate_target(url: str, allowed_hosts: list[str]):
     host = parsed.hostname.lower()
 
     local_hosts = {"localhost", "127.0.0.1", "::1"}
-    approved_hosts = {h.strip().lower() for h in allowed_hosts if h.strip()}
 
-    if host not in local_hosts and host not in approved_hosts:
+    approved_hosts = {
+        h.strip().lower()
+        for h in allowed_hosts
+        if h.strip()
+    }
+
+    # Explicitly trusted external demo API.
+    trusted_external_hosts = {
+        "petstore3.swagger.io"
+    }
+
+    if host in trusted_external_hosts and parsed.scheme != "https":
+        raise HTTPException(
+            400,
+            "External API must use HTTPS"
+        )
+
+    if (
+        host not in local_hosts
+        and host not in approved_hosts
+        and host not in trusted_external_hosts
+    ):
         raise HTTPException(
             403,
             f"PermissionError: target host '{host}' is not authorized"
@@ -65,21 +85,30 @@ def home():
     path = os.path.join(STATIC_DIR, "index.html")
 
     if not os.path.isfile(path):
-        raise HTTPException(404, "Dashboard HTML file not created yet")
+        raise HTTPException(
+            404,
+            "Dashboard HTML file not created yet"
+        )
 
     return FileResponse(path)
 
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "engine": ENGINE}
+    return {
+        "status": "ok",
+        "engine": ENGINE
+    }
 
 
 def _execute(run_id: str, req: RunRequest):
     runs.set_status(run_id, status="running")
 
     try:
-        state = run_pipeline({"run_id": run_id, **req.model_dump()})
+        state = run_pipeline({
+            "run_id": run_id,
+            **req.model_dump()
+        })
 
         if state.get("error"):
             runs.set_status(
@@ -113,7 +142,10 @@ def create_run(req: RunRequest, bg: BackgroundTasks):
         r["status"] in ("queued", "running")
         for r in runs.RUNS.values()
     ):
-        raise HTTPException(409, "another run is still in progress")
+        raise HTTPException(
+            409,
+            "another run is still in progress"
+        )
 
     run_id = uuid.uuid4().hex[:8]
 
@@ -121,7 +153,10 @@ def create_run(req: RunRequest, bg: BackgroundTasks):
 
     bg.add_task(_execute, run_id, req)
 
-    return {"run_id": run_id, "status": "queued"}
+    return {
+        "run_id": run_id,
+        "status": "queued"
+    }
 
 
 @app.get("/runs")
@@ -156,7 +191,10 @@ def get_run(run_id: str):
     if not run:
         raise HTTPException(404, "run not found")
 
-    return {"run_id": run_id, **run}
+    return {
+        "run_id": run_id,
+        **run
+    }
 
 
 @app.get("/runs/{run_id}/bugs")
@@ -168,12 +206,19 @@ def get_bugs(run_id: str):
         raise HTTPException(404, "run not found")
 
     if run["status"] != "done":
-        raise HTTPException(409, f"run is {run['status']}")
+        raise HTTPException(
+            409,
+            f"run is {run['status']}"
+        )
 
     if not run_id.isalnum():
         raise HTTPException(400, "invalid run ID")
 
-    path = os.path.join(RUNS_DIR, run_id, "bugs.json")
+    path = os.path.join(
+        RUNS_DIR,
+        run_id,
+        "bugs.json"
+    )
 
     if not os.path.isfile(path):
         raise HTTPException(404, "bug report not found")
@@ -194,11 +239,21 @@ def get_report(run_id: str):
         raise HTTPException(404, "run not found")
 
     if run["status"] != "done":
-        raise HTTPException(409, f"run is {run['status']}")
+        raise HTTPException(
+            409,
+            f"run is {run['status']}"
+        )
 
-    path = os.path.join(RUNS_DIR, run_id, "report.html")
+    path = os.path.join(
+        RUNS_DIR,
+        run_id,
+        "report.html"
+    )
 
     if not os.path.isfile(path):
         raise HTTPException(404, "HTML report not found")
 
-    return FileResponse(path, media_type="text/html")
+    return FileResponse(
+        path,
+        media_type="text/html"
+    )

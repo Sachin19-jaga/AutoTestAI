@@ -2,306 +2,488 @@
 import json
 import re
 
-from app.models import Endpoint, EndpointRequirements, LLMCases, TestCase
+from app.models import (
+    Endpoint,
+    EndpointRequirements,
+    LLMCases,
+    TestCase,
+)
 
 
-# Sample data for the Demo Shop API
+# Demo Shop-specific setup workflows.
+# These are retained only for the existing Demo Shop API.
+SETUP_HINTS = {
+    ("POST", "/orders"): ["fill_cart"],
+    ("DELETE", "/cart/{product_id}"): ["fill_cart"],
+    ("GET", "/orders/{order_id}"): ["create_order"],
+}
+
+# Familiar test values for Demo Shop compatibility.
 SEED = {
     "email": "user@test.com",
     "password": "pass1234",
     "product_id": 1,
     "quantity": 1,
-    "limit": 5
+    "limit": 5,
 }
 
 PATH_SEEDS = {
     "product_id": [1, 2, 3],
-    "order_id": ["{{order_id}}"]
-}
-
-SETUP_HINTS = {
-    ("POST", "/orders"): ["fill_cart"],
-    ("DELETE", "/cart/{product_id}"): ["fill_cart"],
-    ("GET", "/orders/{order_id}"): ["create_order"]
+    "order_id": ["{{order_id}}"],
 }
 
 TYPE_DEFAULTS = {
     "string": "test",
     "integer": 1,
     "number": 1.0,
-    "boolean": True
+    "boolean": True,
+    "array": [],
+    "object": {},
 }
 
 BAD_ID = {
     "integer": 99999,
-    "string": "nonexistent"
+    "number": 99999,
+    "string": "nonexistent",
 }
 
 
-# Reject empty path parameter values
-def _has_empty(d: dict) -> bool:
+def _has_empty(values: dict) -> bool:
     return any(
-        v is None or (isinstance(v, str) and not v.strip())
-        for v in d.values()
+        value is None
+        or (isinstance(value, str) and not value.strip())
+        for value in values.values()
     )
 
 
-def _valid(p):
-    return SEED.get(p.name, TYPE_DEFAULTS.get(p.type, "test"))
+def _valid_value(param):
+    """Create a valid example value from OpenAPI constraints."""
+
+    constraints = param.constraints or {}
+
+    if "default" in constraints:
+        return constraints["default"]
+
+    if "enum" in constraints and constraints["enum"]:
+        return constraints["enum"][0]
+
+    if param.name in SEED:
+        return SEED[param.name]
+
+    value_type = param.type
+
+    if value_type == "string":
+        fmt = constraints.get("format")
+
+        if fmt == "email":
+            value = "test@example.com"
+        elif fmt == "date":
+            value = "2026-01-15"
+        elif fmt == "date-time":
+            value = "2026-01-15T10:30:00Z"
+        elif fmt == "uuid":
+            value = "123e4567-e89b-12d3-a456-426614174000"
+        else:
+            value = "test"
+
+        minimum = constraints.get("minLength", 0)
+
+        if len(value) < minimum:
+            value = value + ("x" * (minimum - len(value)))
+
+        return value
+
+    if value_type in ("integer", "number"):
+        minimum = constraints.get("minimum")
+
+        if minimum is not None:
+            value = minimum
+
+            if constraints.get("exclusiveMinimum"):
+                value = minimum + 1
+
+            return int(value) if value_type == "integer" else float(value)
+
+        return TYPE_DEFAULTS[value_type]
+
+    if value_type == "boolean":
+        return True
+
+    if value_type == "array":
+        return []
+
+    if value_type == "object":
+        return {}
+
+    return "test"
 
 
-def _defaults(ep: Endpoint):
-    path_params = {
-        p.name: PATH_SEEDS.get(p.name, [_valid(p)])[0]
-        for p in ep.params if p.location == "path"
-    }
+def _defaults(endpoint: Endpoint):
+    """Build valid path, query and body data."""
 
-    query = {
-        p.name: _valid(p)
-        for p in ep.params
-        if p.location == "query" and
-        (p.required or p.name in SEED)
-    }
+    path_params = {}
+    query = {}
+    body = {}
 
-    body_p = [p for p in ep.params if p.location == "body"]
+    for param in endpoint.params:
+        value = _valid_value(param)
 
-    body = {p.name: _valid(p) for p in body_p} if body_p else None
+        if param.location == "path":
+            seeds = PATH_SEEDS.get(param.name)
 
-    return path_params, query, body
+            path_params[param.name] = (
+                seeds[0] if seeds else value
+            )
+
+        elif param.location == "query":
+            if param.required or param.name in SEED:
+                query[param.name] = value
+
+        elif param.location == "body":
+            body[param.name] = value
+
+    return path_params, query, body or None
+
+
+def _success_status(endpoint: Endpoint) -> int:
+    """Choose a documented success response."""
+
+    for code in endpoint.response_codes:
+        try:
+            status = int(code)
+        except (TypeError, ValueError):
+            continue
+
+        if 200 <= status < 300:
+            return status
+
+    return 200
+
+
+def _invalid_status(endpoint: Endpoint) -> int:
+    """Choose a likely validation response."""
+
+    codes = set(endpoint.response_codes)
+
+    if "422" in codes:
+        return 422
+
+    if "400" in codes:
+        return 400
+
+    # Common framework validation response.
+    return 422
+
+
+def _wrong_value(param):
+    """Return a value with the wrong JSON type."""
+
+    if param.type == "string":
+        return 12345
+
+    if param.type in ("integer", "number"):
+        return "invalid-number"
+
+    if param.type == "boolean":
+        return "not-a-boolean"
+
+    if param.type == "array":
+        return "not-an-array"
+
+    if param.type == "object":
+        return "not-an-object"
+
+    return None
+
+
+def _add_case(
+    cases,
+    endpoint,
+    name,
+    category,
+    expected,
+    path_params,
+    query,
+    body,
+    auth,
+    setup,
+    source="rule",
+):
+    cases.append(
+        TestCase(
+            endpoint=f"{endpoint.method} {endpoint.path}",
+            method=endpoint.method,
+            path=endpoint.path,
+            name=name,
+            category=category,
+            expected_status=expected,
+            auth=auth,
+            path_params=dict(path_params or {}),
+            query=dict(query or {}),
+            body=body,
+            setup=list(setup or []),
+            source=source,
+        )
+    )
 
 
 # --------------------------------------------------
 # RULE-BASED GENERATOR
 # --------------------------------------------------
 
-def rule_based(ep: Endpoint, req: EndpointRequirements) -> list[TestCase]:
+def rule_based(
+    endpoint: Endpoint,
+    requirements: EndpointRequirements,
+) -> list[TestCase]:
 
     cases = []
 
-    path_p = [p for p in ep.params if p.location == "path"]
-    query_p = [p for p in ep.params if p.location == "query"]
-    body_p = [p for p in ep.params if p.location == "body"]
+    path_params, query, body = _defaults(endpoint)
 
-    pp0, q0, b0 = _defaults(ep)
+    path_fields = [
+        p for p in endpoint.params
+        if p.location == "path"
+    ]
 
-    auth0 = "valid" if req.requires_auth else "none"
-    setup0 = SETUP_HINTS.get((ep.method, ep.path), [])
+    query_fields = [
+        p for p in endpoint.params
+        if p.location == "query"
+    ]
 
-    ok = next(
-        (int(c) for c in ep.response_codes if c.startswith("2")),
-        200
+    body_fields = [
+        p for p in endpoint.params
+        if p.location == "body"
+    ]
+
+    auth = "valid" if requirements.requires_auth else "none"
+    setup = SETUP_HINTS.get(
+        (endpoint.method, endpoint.path),
+        []
     )
 
-    statuses = {r.expected_status for r in req.rules}
-    desc = ep.description
+    success = _success_status(endpoint)
+    invalid = _invalid_status(endpoint)
 
-    def add(name, category, expected, **kw):
-        cases.append(
-            TestCase(
-                endpoint=f"{ep.method} {ep.path}",
-                method=ep.method,
-                path=ep.path,
-                name=name,
-                category=category,
-                expected_status=expected,
-                auth=kw.get("auth", auth0),
-                path_params=kw.get("path_params", pp0),
-                query=kw.get("query", q0),
-                body=kw.get("body", b0),
-                setup=kw.get("setup", setup0)
-            )
+    def add(name, category, expected, **kwargs):
+        _add_case(
+            cases,
+            endpoint,
+            name,
+            category,
+            expected,
+            kwargs.get("path_params", path_params),
+            kwargs.get("query", query),
+            kwargs.get("body", body),
+            kwargs.get("auth", auth),
+            kwargs.get("setup", setup),
         )
 
-    # Happy path
-    if path_p:
-        first = path_p[0].name
+    # 1. Valid request
+    if path_fields:
+        first = path_fields[0]
 
-        for v in PATH_SEEDS.get(first, [pp0[first]]):
+        values = PATH_SEEDS.get(
+            first.name,
+            [path_params[first.name]]
+        )
+
+        for value in values:
             add(
-                f"valid request ({first}={v})",
+                f"valid request with {first.name}={value}",
                 "happy",
-                ok,
-                path_params={**pp0, first: v}
+                success,
+                path_params={
+                    **path_params,
+                    first.name: value,
+                },
             )
     else:
-        add("valid request", "happy", ok)
-
-    # Body field checks
-    for p in body_p:
-
-        if p.required:
-            add(
-                f"missing {p.name}",
-                "missing_field",
-                422,
-                body={k: v for k, v in b0.items() if k != p.name}
-            )
-
-        bad = "abc" if p.type in ("integer", "number") else 12345
-
         add(
-            f"{p.name} wrong type",
-            "wrong_type",
-            422,
-            body={**b0, p.name: bad}
+            "valid request",
+            "happy",
+            success,
         )
 
-        if p.type == "string":
+    # 2. Required body fields
+    for param in body_fields:
 
+        if param.required and body:
             add(
-                f"empty {p.name}",
-                "empty",
-                422,
-                body={**b0, p.name: ""}
+                f"missing required field {param.name}",
+                "missing_field",
+                invalid,
+                body={
+                    key: value
+                    for key, value in body.items()
+                    if key != param.name
+                },
             )
 
-            m = re.search(
-                rf"{re.escape(p.name)}[^.]*at least (\d+) char",
-                desc,
-                re.I
-            )
+        # Wrong JSON data type
+        bad_value = _wrong_value(param)
 
-            if m:
-                n = int(m.group(1))
-
-                add(
-                    f"{p.name} shorter than {n}",
-                    "boundary",
-                    422,
-                    body={**b0, p.name: "a" * (n - 1)}
-                )
-
-            if p.name == "email" or p.constraints.get("format") == "email":
-                add(
-                    f"{p.name} invalid format",
-                    "validation",
-                    422,
-                    body={**b0, p.name: "not-an-email"}
-                )
-
-    # Query type checks
-    for p in query_p:
-
-        if p.type in ("integer", "number"):
+        if bad_value is not None and body is not None:
             add(
-                f"{p.name} wrong type",
+                f"wrong type for {param.name}",
                 "wrong_type",
-                422,
-                query={**q0, p.name: "abc"}
+                invalid,
+                body={
+                    **body,
+                    param.name: bad_value,
+                },
             )
 
-    # Boundary checks
-    if re.search(r"at least|positive|minimum|greater than", desc, re.I):
+        # String boundary checks
+        if param.type == "string":
 
-        for p in body_p + query_p:
+            constraints = param.constraints or {}
 
-            if p.type == "integer" and not p.name.endswith("_id"):
+            if constraints.get("minLength", 0) > 0:
+                minimum = constraints["minLength"]
 
-                for v in (0, -1):
+                add(
+                    f"{param.name} below minimum length",
+                    "boundary",
+                    invalid,
+                    body={
+                        **body,
+                        param.name: "a" * max(0, minimum - 1),
+                    },
+                )
 
-                    kw = (
-                        {"body": {**b0, p.name: v}}
-                        if p.location == "body"
-                        else {"query": {**q0, p.name: v}}
-                    )
+            if constraints.get("format") == "email":
+                add(
+                    f"invalid email format for {param.name}",
+                    "validation",
+                    invalid,
+                    body={
+                        **body,
+                        param.name: "not-an-email",
+                    },
+                )
 
-                    add(
-                        f"{p.name}={v}",
-                        "boundary",
-                        422,
-                        **kw
-                    )
+    # 3. Query parameter validation
+    for param in query_fields:
 
-    # Authentication checks
-    if req.requires_auth:
+        bad_value = _wrong_value(param)
 
-        add("no token", "auth", 401, auth="none")
-        add("invalid token", "auth", 401, auth="invalid")
-
-    # Not found checks
-    if 404 in statuses or "404" in ep.response_codes:
-
-        for p in path_p:
+        if bad_value is not None:
             add(
-                f"nonexistent {p.name}",
+                f"wrong query type for {param.name}",
+                "wrong_type",
+                invalid,
+                query={
+                    **query,
+                    param.name: bad_value,
+                },
+            )
+
+        constraints = param.constraints or {}
+
+        if param.type in ("integer", "number"):
+
+            if "minimum" in constraints:
+                minimum = constraints["minimum"]
+
+                add(
+                    f"{param.name} below minimum",
+                    "boundary",
+                    invalid,
+                    query={
+                        **query,
+                        param.name: minimum - 1,
+                    },
+                )
+
+            elif param.name not in ("product_id", "order_id"):
+                add(
+                    f"negative {param.name}",
+                    "boundary",
+                    invalid,
+                    query={
+                        **query,
+                        param.name: -1,
+                    },
+                )
+
+    # 4. Numeric body boundaries
+    for param in body_fields:
+
+        if param.type not in ("integer", "number"):
+            continue
+
+        constraints = param.constraints or {}
+
+        if "minimum" in constraints:
+            value = constraints["minimum"] - 1
+
+            add(
+                f"{param.name} below minimum",
+                "boundary",
+                invalid,
+                body={
+                    **body,
+                    param.name: value,
+                },
+            )
+
+        elif param.name not in ("product_id", "order_id"):
+            add(
+                f"negative {param.name}",
+                "boundary",
+                invalid,
+                body={
+                    **body,
+                    param.name: -1,
+                },
+            )
+
+        if "maximum" in constraints:
+            value = constraints["maximum"] + 1
+
+            add(
+                f"{param.name} above maximum",
+                "boundary",
+                invalid,
+                body={
+                    **body,
+                    param.name: value,
+                },
+            )
+
+    # 5. Authentication tests
+    # These require the Executor to provide appropriate credentials.
+    if requirements.requires_auth:
+        add(
+            "request without authentication",
+            "auth",
+            401,
+            auth="none",
+        )
+
+        add(
+            "request with invalid authentication",
+            "auth",
+            401,
+            auth="invalid",
+        )
+
+    # 6. Nonexistent path resource
+    if "404" in endpoint.response_codes:
+
+        for param in path_fields:
+            add(
+                f"nonexistent {param.name}",
                 "not_found",
                 404,
                 path_params={
-                    **pp0,
-                    p.name: BAD_ID.get(p.type, 99999)
-                }
+                    **path_params,
+                    param.name: BAD_ID.get(
+                        param.type,
+                        "nonexistent",
+                    ),
+                },
             )
-
-        for p in body_p:
-
-            if p.name.endswith("_id"):
-                add(
-                    f"nonexistent {p.name}",
-                    "not_found",
-                    404,
-                    body={
-                        **b0,
-                        p.name: BAD_ID.get(p.type, 99999)
-                    }
-                )
-
-    # Business rules from API specification
-    for r in req.rules:
-
-        if r.source != "spec":
-            continue
-
-        t = r.rule.lower()
-
-        if r.expected_status == 400 and "exceed" in t:
-
-            for p in body_p:
-
-                if p.type == "integer" and p.name in t:
-                    add(
-                        f"{p.name} above allowed maximum",
-                        "business",
-                        400,
-                        body={**b0, p.name: 999999}
-                    )
-
-        elif r.expected_status == 400 and "empty" in t:
-
-            add(
-                "empty cart",
-                "business",
-                400,
-                setup=["empty_cart"]
-            )
-
-        elif r.expected_status == 403:
-
-            add(
-                "other user's resource",
-                "forbidden",
-                403,
-                auth="other_user"
-            )
-
-        elif r.expected_status == 401 and "credential" in t:
-
-            for p in body_p:
-
-                if p.name in ("password", "pwd", "pass"):
-                    add(
-                        f"wrong {p.name}",
-                        "auth",
-                        401,
-                        body={**b0, p.name: "WrongPass999"}
-                    )
-
-                if p.name == "email":
-                    add(
-                        "unknown email",
-                        "auth",
-                        401,
-                        body={**b0, "email": "nobody@test.com"}
-                    )
 
     return cases
 
@@ -310,208 +492,226 @@ def rule_based(ep: Endpoint, req: EndpointRequirements) -> list[TestCase]:
 # LLM GENERATOR
 # --------------------------------------------------
 
-LLM_EXAMPLE = """
-Example endpoint: POST /cart
-Body: product_id integer, quantity integer
-
-Example output:
-{
-    "cases": [
-        {
-            "name": "very large quantity",
-            "auth": "valid",
-            "body": {
-                "product_id": 1,
-                "quantity": 2147483647
-            },
-            "expected_status": 400
-        },
-        {
-            "name": "float quantity",
-            "auth": "valid",
-            "body": {
-                "product_id": 1,
-                "quantity": 1.5
-            },
-            "expected_status": 422
-        }
-    ]
-}
-"""
-
-
 def llm_cases(
-    ep: Endpoint,
-    req: EndpointRequirements,
+    endpoint: Endpoint,
+    requirements: EndpointRequirements,
     llm,
-    max_retries: int = 3
+    max_retries: int = 3,
 ) -> list[TestCase]:
 
-    pp0, q0, b0 = _defaults(ep)
+    path_params, query, body = _defaults(endpoint)
 
-    allowed_body = set(b0 or {})
-    allowed_path = set(pp0)
+    allowed_body = set(body or {})
+    allowed_path = set(path_params)
 
     allowed_query = {
-        p.name for p in ep.params if p.location == "query"
+        p.name
+        for p in endpoint.params
+        if p.location == "query"
     }
 
-    rules = "; ".join(
-        f"{r.rule} -> {r.expected_status}"
-        for r in req.rules[:6]
-    ) or "none"
+    parameter_info = "; ".join(
+        f"{p.name} ({p.location}, {p.type}, "
+        f"required={p.required}, constraints={p.constraints})"
+        for p in endpoint.params
+    ) or "No parameters"
 
-    params = "; ".join(
-        f"{p.name} ({p.location}, {p.type})"
-        for p in ep.params
-    ) or "none"
+    rules = "; ".join(
+        f"{r.rule} -> expected HTTP {r.expected_status}"
+        for r in requirements.rules[:8]
+    ) or "No additional rules"
 
     prompt = (
-        "You are an API tester. Suggest up to 3 extra EDGE test cases "
-        "for the endpoint. Do not repeat simple missing/empty/wrong-type "
-        "tests. Return ONLY JSON: "
-        "{\"cases\": [...]} where each case has 'name', 'auth' "
-        "(valid|none|invalid|other_user), optional 'path_params', "
-        "'query', 'body', and 'expected_status' (integer). "
-        "Use only the listed parameter names.\n\n"
-        f"{LLM_EXAMPLE}\n\n"
-        f"Now this endpoint:\n{ep.method} {ep.path}\n"
-        f"Description: {ep.description}\n"
-        f"Parameters: {params}\n"
-        f"Known rules: {rules}\n\nOutput:"
+        "You are an expert API testing engineer.\n"
+        "Generate up to 3 additional useful edge test cases "
+        "for this API endpoint.\n"
+        "Do not assume any particular application, login route, "
+        "cart, order, product or database structure.\n"
+        "Use only the parameter names provided below.\n"
+        "Do not invent authentication credentials.\n"
+        "Return JSON only in this format:\n"
+        '{"cases":[{"name":"case name",'
+        '"auth":"valid","path_params":{},'
+        '"query":{},"body":null,'
+        '"expected_status":400}]}\n\n'
+        f"Endpoint: {endpoint.method} {endpoint.path}\n"
+        f"Summary: {endpoint.summary}\n"
+        f"Description: {endpoint.description}\n"
+        f"Parameters: {parameter_info}\n"
+        f"Known requirements: {rules}\n"
+        f"Valid path values: {json.dumps(path_params)}\n"
+        f"Valid query values: {json.dumps(query)}\n"
+        f"Valid body values: {json.dumps(body)}\n"
     )
 
-    err = ""
+    error = ""
+    parsed = None
 
     for attempt in range(1, max_retries + 1):
 
         try:
-            p = prompt if not err else (
-                prompt +
-                f"\n\nPrevious answer invalid: {err}\n"
-                "Return corrected JSON only."
+            current_prompt = prompt
+
+            if error:
+                current_prompt += (
+                    f"\nPrevious answer invalid: {error}\n"
+                    "Return corrected JSON only."
+                )
+
+            raw = llm(current_prompt)
+
+            parsed = LLMCases.model_validate(
+                json.loads(raw)
             )
 
-            raw = llm(p)
-            parsed = LLMCases.model_validate(json.loads(raw))
             break
 
-        except Exception as e:
-            err = str(e)[:300]
+        except Exception as exc:
+            error = str(exc)[:300]
 
             print(
-                f"  retry {attempt}/{max_retries} "
-                f"for {ep.method} {ep.path}: {err[:70]}"
+                f"  LLM retry {attempt}/{max_retries} "
+                f"for {endpoint.method} {endpoint.path}: "
+                f"{error[:100]}"
             )
 
-    else:
+    if parsed is None:
         return []
 
-    out = []
+    output = []
 
-    for c in parsed.cases[:3]:
+    for case in parsed.cases[:3]:
 
-        # Reject empty path values such as product_id=""
-        if _has_empty(c.path_params):
-            print(f"  Skipping LLM case with empty path parameter: {c.name}")
+        if _has_empty(case.path_params):
             continue
 
-        if c.body and not set(c.body) <= allowed_body:
+        if not set(case.body or {}) <= allowed_body:
             continue
 
-        if not set(c.path_params) <= allowed_path:
+        if not set(case.path_params) <= allowed_path:
             continue
 
-        if not set(c.query) <= allowed_query:
+        if not set(case.query) <= allowed_query:
             continue
 
-        out.append(
+        merged_body = (
+            None
+            if body is None
+            else {**body, **(case.body or {})}
+        )
+
+        output.append(
             TestCase(
-                endpoint=f"{ep.method} {ep.path}",
-                method=ep.method,
-                path=ep.path,
-                name=c.name,
+                endpoint=f"{endpoint.method} {endpoint.path}",
+                method=endpoint.method,
+                path=endpoint.path,
+                name=case.name,
                 category="llm_edge",
-                auth=c.auth,
-                path_params={**pp0, **c.path_params},
-                query={**q0, **c.query},
-                body=(
-                    None if b0 is None
-                    else {**b0, **(c.body or {})}
+                auth=case.auth,
+                path_params={
+                    **path_params,
+                    **case.path_params,
+                },
+                query={
+                    **query,
+                    **case.query,
+                },
+                body=merged_body,
+                setup=SETUP_HINTS.get(
+                    (endpoint.method, endpoint.path),
+                    [],
                 ),
-                setup=SETUP_HINTS.get((ep.method, ep.path), []),
-                expected_status=c.expected_status,
-                source="llm"
+                expected_status=case.expected_status,
+                source="llm",
             )
         )
 
-    return out
+    return output
 
 
 # --------------------------------------------------
-# DEDUPLICATION AND MAIN GENERATOR
+# DEDUPLICATION
 # --------------------------------------------------
 
 def _dedupe(cases):
 
     seen = set()
-    out = []
+    output = []
 
-    for c in cases:
+    for case in cases:
 
         key = json.dumps(
             [
-                c.method,
-                c.path,
-                c.auth,
-                c.path_params,
-                c.query,
-                c.body,
-                c.setup
+                case.method,
+                case.path,
+                case.auth,
+                case.path_params,
+                case.query,
+                case.body,
+                case.setup,
             ],
             sort_keys=True,
-            default=str
+            default=str,
         )
 
         if key not in seen:
             seen.add(key)
-            out.append(c)
+            output.append(case)
 
-    return out
+    return output
 
 
-def generate_all(endpoints, requirements, llm=None) -> list[TestCase]:
+# --------------------------------------------------
+# MAIN GENERATOR
+# --------------------------------------------------
 
-    req_by_key = {
-        (r.method, r.path): r for r in requirements
+def generate_all(
+    endpoints,
+    requirements,
+    llm=None,
+) -> list[TestCase]:
+
+    requirements_by_key = {
+        (req.method, req.path): req
+        for req in requirements
     }
 
     all_cases = []
 
-    for ep in endpoints:
+    for endpoint in endpoints:
 
-        req = req_by_key.get((ep.method, ep.path))
+        req = requirements_by_key.get(
+            (endpoint.method, endpoint.path)
+        )
 
         if not req:
             continue
 
-        cases = rule_based(ep, req)
+        rule_cases = rule_based(endpoint, req)
 
-        n_rule = len(cases)
+        llm_generated = []
 
         if llm:
-            cases += llm_cases(ep, req, llm)
+            llm_generated = llm_cases(
+                endpoint,
+                req,
+                llm,
+            )
 
         print(
-            f"{ep.method:6} {ep.path:25} "
-            f"rule={n_rule:2} llm={len(cases) - n_rule}"
+            f"{endpoint.method:6} {endpoint.path:30} "
+            f"rule={len(rule_cases):2} "
+            f"llm={len(llm_generated):2}"
         )
 
-        all_cases += cases
+        all_cases.extend(rule_cases)
+        all_cases.extend(llm_generated)
 
     all_cases = _dedupe(all_cases)
 
-    for i, c in enumerate(all_cases, 1):
-        c.id = f"T{i:03}"
+    for index, case in enumerate(all_cases, 1):
+        case.id = f"T{index:03}"
+
+    print(f"\nTotal generated test cases: {len(all_cases)}")
 
     return all_cases

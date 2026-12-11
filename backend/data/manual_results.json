@@ -1,0 +1,590 @@
+[
+  {
+    "test_id": "M01",
+    "endpoint": "POST /login",
+    "name": "valid login",
+    "category": "happy",
+    "source": "manual",
+    "method": "POST",
+    "auth": "none",
+    "url": "http://localhost:9000/login",
+    "request_body": {
+      "email": "user@test.com",
+      "password": "pass1234"
+    },
+    "expected_status": 200,
+    "actual_status": 200,
+    "status_match": true,
+    "response_time_ms": 1.0,
+    "timings_ms": [
+      1.0
+    ],
+    "response_body": {
+      "token": "e9af5223150f49e4adeec1dd31a41714",
+      "email": "user@test.com"
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M02",
+    "endpoint": "POST /login",
+    "name": "wrong password",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "none",
+    "url": "http://localhost:9000/login",
+    "request_body": {
+      "email": "user@test.com",
+      "password": "wrongpass1"
+    },
+    "expected_status": 401,
+    "actual_status": 200,
+    "status_match": false,
+    "response_time_ms": 1.0,
+    "timings_ms": [
+      1.0
+    ],
+    "response_body": {
+      "token": "145f4e7839b4462fbccdfa176387d587",
+      "email": "user@test.com"
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M03",
+    "endpoint": "POST /login",
+    "name": "missing password",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "none",
+    "url": "http://localhost:9000/login",
+    "request_body": {
+      "email": "user@test.com"
+    },
+    "expected_status": 422,
+    "actual_status": 422,
+    "status_match": true,
+    "response_time_ms": 1.2,
+    "timings_ms": [
+      1.2
+    ],
+    "response_body": {
+      "detail": [
+        {
+          "type": "missing",
+          "loc": [
+            "body",
+            "password"
+          ],
+          "msg": "Field required",
+          "input": {
+            "email": "user@test.com"
+          }
+        }
+      ]
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M04",
+    "endpoint": "POST /login",
+    "name": "invalid email format",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "none",
+    "url": "http://localhost:9000/login",
+    "request_body": {
+      "email": "not-an-email",
+      "password": "pass1234"
+    },
+    "expected_status": 422,
+    "actual_status": 401,
+    "status_match": false,
+    "response_time_ms": 1.1,
+    "timings_ms": [
+      1.1
+    ],
+    "response_body": {
+      "detail": "Invalid credentials"
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M05",
+    "endpoint": "GET /products",
+    "name": "list products",
+    "category": "happy",
+    "source": "manual",
+    "method": "GET",
+    "auth": "none",
+    "url": "http://localhost:9000/products",
+    "request_body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "status_match": true,
+    "response_time_ms": 4.1,
+    "timings_ms": [
+      4.1,
+      1.0,
+      0.9,
+      0.9,
+      0.9,
+      0.8,
+      2386.7,
+      1.4,
+      1.3,
+      1.0
+    ],
+    "response_body": [
+      {
+        "id": 1,
+        "name": "Laptop",
+        "price": 55000.0,
+        "stock": 10
+      },
+      {
+        "id": 2,
+        "name": "Phone",
+        "price": 20000.0,
+        "stock": 25
+      },
+      {
+        "id": 3,
+        "name": "Headphones",
+        "price": 1500.0,
+        "stock": 5
+      }
+    ],
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M06",
+    "endpoint": "GET /products",
+    "name": "limit zero",
+    "category": "negative",
+    "source": "manual",
+    "method": "GET",
+    "auth": "none",
+    "url": "http://localhost:9000/products?limit=0",
+    "request_body": null,
+    "expected_status": 422,
+    "actual_status": 200,
+    "status_match": false,
+    "response_time_ms": 2885.7,
+    "timings_ms": [
+      2885.7
+    ],
+    "response_body": [],
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M07",
+    "endpoint": "GET /products/{product_id}",
+    "name": "get product 1",
+    "category": "happy",
+    "source": "manual",
+    "method": "GET",
+    "auth": "none",
+    "url": "http://localhost:9000/products/1",
+    "request_body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "status_match": true,
+    "response_time_ms": 0.8,
+    "timings_ms": [
+      0.8,
+      0.8,
+      0.9,
+      0.9,
+      0.8,
+      0.8,
+      0.8,
+      0.9,
+      0.8,
+      0.8
+    ],
+    "response_body": {
+      "id": 1,
+      "name": "Laptop",
+      "price": 55000.0,
+      "stock": 10
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M08",
+    "endpoint": "GET /products/{product_id}",
+    "name": "nonexistent product",
+    "category": "negative",
+    "source": "manual",
+    "method": "GET",
+    "auth": "none",
+    "url": "http://localhost:9000/products/9999",
+    "request_body": null,
+    "expected_status": 404,
+    "actual_status": 500,
+    "status_match": false,
+    "response_time_ms": 7.4,
+    "timings_ms": [
+      7.4
+    ],
+    "response_body": "Internal Server Error",
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M09",
+    "endpoint": "POST /cart",
+    "name": "add item to cart",
+    "category": "happy",
+    "source": "manual",
+    "method": "POST",
+    "auth": "valid",
+    "url": "http://localhost:9000/cart",
+    "request_body": {
+      "product_id": 1,
+      "quantity": 1
+    },
+    "expected_status": 201,
+    "actual_status": 201,
+    "status_match": true,
+    "response_time_ms": 1.0,
+    "timings_ms": [
+      1.0
+    ],
+    "response_body": {
+      "message": "Added to cart",
+      "cart": {
+        "1": 1
+      }
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M10",
+    "endpoint": "POST /cart",
+    "name": "add item without token",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "none",
+    "url": "http://localhost:9000/cart",
+    "request_body": {
+      "product_id": 1,
+      "quantity": 1
+    },
+    "expected_status": 401,
+    "actual_status": 201,
+    "status_match": false,
+    "response_time_ms": 1.1,
+    "timings_ms": [
+      1.1
+    ],
+    "response_body": {
+      "message": "Added to cart",
+      "cart": {
+        "1": 1
+      }
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M11",
+    "endpoint": "POST /cart",
+    "name": "add nonexistent product",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "valid",
+    "url": "http://localhost:9000/cart",
+    "request_body": {
+      "product_id": 9999,
+      "quantity": 1
+    },
+    "expected_status": 404,
+    "actual_status": 201,
+    "status_match": false,
+    "response_time_ms": 0.9,
+    "timings_ms": [
+      0.9
+    ],
+    "response_body": {
+      "message": "Added to cart",
+      "cart": {
+        "9999": 1
+      }
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M12",
+    "endpoint": "POST /cart",
+    "name": "quantity zero",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "valid",
+    "url": "http://localhost:9000/cart",
+    "request_body": {
+      "product_id": 1,
+      "quantity": 0
+    },
+    "expected_status": 422,
+    "actual_status": 201,
+    "status_match": false,
+    "response_time_ms": 1.1,
+    "timings_ms": [
+      1.1
+    ],
+    "response_body": {
+      "message": "Added to cart",
+      "cart": {
+        "1": 0
+      }
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M13",
+    "endpoint": "POST /cart",
+    "name": "quantity above stock",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "valid",
+    "url": "http://localhost:9000/cart",
+    "request_body": {
+      "product_id": 1,
+      "quantity": 100
+    },
+    "expected_status": 400,
+    "actual_status": 201,
+    "status_match": false,
+    "response_time_ms": 1.2,
+    "timings_ms": [
+      1.2
+    ],
+    "response_body": {
+      "message": "Added to cart",
+      "cart": {
+        "1": 100
+      }
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M14",
+    "endpoint": "DELETE /cart/{product_id}",
+    "name": "remove item from cart",
+    "category": "happy",
+    "source": "manual",
+    "method": "DELETE",
+    "auth": "valid",
+    "url": "http://localhost:9000/cart/1",
+    "request_body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "status_match": true,
+    "response_time_ms": 1.1,
+    "timings_ms": [
+      1.1
+    ],
+    "response_body": {
+      "message": "Removed from cart"
+    },
+    "setup_cart": {
+      "1": 2
+    },
+    "error": null
+  },
+  {
+    "test_id": "M15",
+    "endpoint": "DELETE /cart/{product_id}",
+    "name": "remove item not in cart",
+    "category": "negative",
+    "source": "manual",
+    "method": "DELETE",
+    "auth": "valid",
+    "url": "http://localhost:9000/cart/3",
+    "request_body": null,
+    "expected_status": 404,
+    "actual_status": 200,
+    "status_match": false,
+    "response_time_ms": 1.3,
+    "timings_ms": [
+      1.3
+    ],
+    "response_body": {
+      "message": "Removed from cart"
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M16",
+    "endpoint": "POST /orders",
+    "name": "create order from cart",
+    "category": "happy",
+    "source": "manual",
+    "method": "POST",
+    "auth": "valid",
+    "url": "http://localhost:9000/orders",
+    "request_body": null,
+    "expected_status": 201,
+    "actual_status": 201,
+    "status_match": true,
+    "response_time_ms": 0.9,
+    "timings_ms": [
+      0.9
+    ],
+    "response_body": {
+      "order_id": "98047767",
+      "user": "user@test.com",
+      "items": {
+        "1": 2
+      },
+      "total": 55000.0,
+      "status": "created"
+    },
+    "setup_cart": {
+      "1": 2
+    },
+    "error": null
+  },
+  {
+    "test_id": "M17",
+    "endpoint": "POST /orders",
+    "name": "create order with empty cart",
+    "category": "negative",
+    "source": "manual",
+    "method": "POST",
+    "auth": "valid",
+    "url": "http://localhost:9000/orders",
+    "request_body": null,
+    "expected_status": 400,
+    "actual_status": 201,
+    "status_match": false,
+    "response_time_ms": 1.3,
+    "timings_ms": [
+      1.3
+    ],
+    "response_body": {
+      "order_id": "ef00fde8",
+      "user": "user@test.com",
+      "items": {},
+      "total": 0,
+      "status": "created"
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M18",
+    "endpoint": "GET /orders/{order_id}",
+    "name": "view own order",
+    "category": "happy",
+    "source": "manual",
+    "method": "GET",
+    "auth": "valid",
+    "url": "http://localhost:9000/orders/fc672561",
+    "request_body": null,
+    "expected_status": 200,
+    "actual_status": 200,
+    "status_match": true,
+    "response_time_ms": 1.1,
+    "timings_ms": [
+      1.1,
+      1.1,
+      1.0,
+      1.0,
+      0.9,
+      0.9,
+      0.9,
+      0.8,
+      0.8,
+      0.8
+    ],
+    "response_body": {
+      "order_id": "fc672561",
+      "user": "user@test.com",
+      "items": {
+        "1": 2
+      },
+      "total": 55000.0,
+      "status": "created"
+    },
+    "setup_cart": {
+      "1": 2
+    },
+    "error": null
+  },
+  {
+    "test_id": "M19",
+    "endpoint": "GET /orders/{order_id}",
+    "name": "nonexistent order",
+    "category": "negative",
+    "source": "manual",
+    "method": "GET",
+    "auth": "valid",
+    "url": "http://localhost:9000/orders/nonexistent",
+    "request_body": null,
+    "expected_status": 404,
+    "actual_status": 404,
+    "status_match": true,
+    "response_time_ms": 0.9,
+    "timings_ms": [
+      0.9
+    ],
+    "response_body": {
+      "detail": "Order not found"
+    },
+    "setup_cart": {},
+    "error": null
+  },
+  {
+    "test_id": "M20",
+    "endpoint": "GET /orders/{order_id}",
+    "name": "view another user's order",
+    "category": "negative",
+    "source": "manual",
+    "method": "GET",
+    "auth": "other_user",
+    "url": "http://localhost:9000/orders/5e86bbfe",
+    "request_body": null,
+    "expected_status": 403,
+    "actual_status": 200,
+    "status_match": false,
+    "response_time_ms": 0.9,
+    "timings_ms": [
+      0.9
+    ],
+    "response_body": {
+      "order_id": "5e86bbfe",
+      "user": "user@test.com",
+      "items": {
+        "1": 2
+      },
+      "total": 55000.0,
+      "status": "created"
+    },
+    "setup_cart": {
+      "1": 2
+    },
+    "error": null
+  }
+]

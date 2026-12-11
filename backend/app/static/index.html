@@ -1,398 +1,368 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AutoTestAI Dashboard</title>
-
+<meta name="theme-color" content="#0b1020">
+<title>AutoTestAI · API Quality Console</title>
 <style>
-* { box-sizing: border-box; }
-
-body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    margin: 0;
-    background: #f5f6f8;
-    color: #1d2330;
+:root{
+  --bg:#0b1020;--sidebar:#0e1528;--panel:#121b30;--panel2:#17233b;--line:#263550;
+  --text:#edf3ff;--muted:#91a1bd;--blue:#6d8cff;--cyan:#54d6d0;
+  --green:#42c99a;--red:#ff7185;--amber:#f4bd62;--purple:#b49aff;
+  --shadow:0 18px 45px rgba(0,0,0,.22);--radius:16px;
 }
-
-.wrap {
-    max-width: 1100px;
-    margin: auto;
-    padding: 25px 18px 50px;
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 75% -15%,#1b2d55 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}
+.sidebar{background:rgba(10,16,31,.94);border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px}
+.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#6d8cff,#55d6d0);display:grid;place-items:center;color:#071222;font-weight:900;font-size:18px;box-shadow:0 8px 24px #527bff44}
+.brand-name{font-weight:750;letter-spacing:.2px;font-size:16px}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.4px;text-transform:uppercase}
+.nav-label{font-size:10px;color:#7183a3;text-transform:uppercase;letter-spacing:1.5px;padding:0 12px;margin-bottom:8px}
+.nav{display:grid;gap:5px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#9cabc5;padding:11px 12px;border-radius:11px;text-align:left;transition:.18s}
+.nav button:hover{background:#18243a;color:#fff}
+.nav button.active{background:linear-gradient(90deg,#253c70,#1a2b4a);color:#fff;box-shadow:inset 3px 0 #7e9aff}
+.nav-icon{width:19px;text-align:center;font-size:16px}
+.side-bottom{margin-top:auto;border:1px solid var(--line);background:#111b2e;border-radius:14px;padding:14px}
+.online{display:flex;align-items:center;gap:8px;font-size:12px;color:#b9c8df}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #42c99a20}
+.side-note{font-size:11px;color:var(--muted);margin-top:8px}
+main{padding:30px clamp(18px,3vw,42px) 48px;max-width:1600px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:26px}
+.eyebrow{color:var(--cyan);font-size:11px;font-weight:700;letter-spacing:1.7px;text-transform:uppercase}
+h1{font-size:27px;line-height:1.2;margin:5px 0 4px;letter-spacing:-.7px}
+.subtitle{color:var(--muted);font-size:13px}
+.top-actions{display:flex;align-items:center;gap:10px}
+.api-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 12px;color:#b8c7df;background:#101a2e;font-size:12px}
+.primary{border:0;border-radius:11px;padding:11px 16px;color:#071222;font-weight:750;background:linear-gradient(135deg,#8ba4ff,#59d9d0);box-shadow:0 8px 22px #5c8cff30}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.ghost{border:1px solid var(--line);background:#111b2e;color:#dbe6fa;border-radius:10px;padding:9px 13px}
+.ghost:hover{background:#1a2943}
+.view{display:none}.view.active{display:block}
+.grid{display:grid;gap:15px}
+.metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.panel{background:linear-gradient(145deg,rgba(20,31,53,.97),rgba(16,26,45,.97));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.metric{padding:18px 19px;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-30px;top:-34px;background:var(--glow,#6d8cff);opacity:.10;filter:blur(2px)}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px}
+.metric-icon{width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#ffffff0b;color:var(--accent,#8ba4ff);font-size:15px}
+.metric-value{font-size:29px;font-weight:760;letter-spacing:-1px;margin:10px 0 1px}
+.metric-foot{font-size:11px;color:#7f91af}
+.two-col{grid-template-columns:minmax(0,1.4fr) minmax(280px,.8fr);margin-bottom:16px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px 12px}
+.panel-title{font-size:14px;font-weight:700}
+.panel-desc{font-size:11px;color:var(--muted);margin-top:2px}
+.panel-body{padding:0 20px 18px}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:520px}
+th{text-align:left;color:#8192b0;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:650;padding:11px 10px;border-bottom:1px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid #233149;color:#cbd7eb;font-size:12px;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.clickable{cursor:pointer}tbody tr.clickable:hover{background:#ffffff08}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#a9bbdf}
+.status{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 9px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;background:#ffffff0b;color:#c5d1e4}
+.status.done{color:#70e0b7;background:#42c99a16}.status.running{color:#9eb2ff;background:#6d8cff18}.status.failed{color:#ff91a0;background:#ff718518}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.empty{padding:28px 14px;text-align:center;color:var(--muted);font-size:12px}
+.empty strong{display:block;color:#dce7fb;font-size:14px;margin-bottom:5px}
+.severity{display:inline-block;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:750;text-transform:uppercase}
+.severity.critical{color:#ff9aa7;background:#ff71851c}.severity.high{color:#ffc17a;background:#f4bd621c}
+.severity.medium{color:#f5d68e;background:#e6b84c18}.severity.low{color:#aab8d0;background:#91a1bd18}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{display:grid;gap:6px}.field.full{grid-column:1/-1}
+label{font-size:11px;color:#a8b8d1;font-weight:650}
+input[type=text],input[type=url]{width:100%;background:#0c1426;border:1px solid #2b3b58;color:#eaf1ff;border-radius:10px;padding:11px 12px;outline:none}
+input:focus{border-color:#7895ff;box-shadow:0 0 0 3px #7895ff20}
+.checks{display:flex;gap:18px;flex-wrap:wrap;margin:16px 0}
+.check{display:flex;align-items:center;gap:8px;color:#b7c5dc;font-size:12px}
+.check input{accent-color:#7895ff}
+.form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.message{font-size:12px;color:var(--muted)}.message.error{color:#ff8797}.message.success{color:#6ee0b5}
+.detail-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 0}
+.detail-stat{padding:13px 15px}.detail-stat .n{font-size:23px;font-weight:750}.detail-stat .l{font-size:10px;color:var(--muted)}
+.steps{display:flex;gap:7px;flex-wrap:wrap;padding:0 20px 17px}
+.step{font-size:10px;color:#8092b1;background:#0d1629;border:1px solid #293955;border-radius:999px;padding:5px 10px}
+.step.current{color:#cbd7ff;border-color:#6d8cff;background:#6d8cff20}
+.step.complete{color:#72dfb8;border-color:#2d765f;background:#42c99a13}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.toolbar input{max-width:280px}
+.report-link{color:#a8bbff;text-decoration:none;font-weight:650}.report-link:hover{text-decoration:underline}
+.progress-line{height:5px;background:#263550;border-radius:9px;overflow:hidden;margin:12px 20px 18px}
+.progress-line span{display:block;height:100%;width:15%;background:linear-gradient(90deg,#718dff,#54d6d0);border-radius:9px;transition:width .3s}
+.mini-bars{display:grid;gap:12px;padding-top:4px}
+.bar-row{display:grid;grid-template-columns:72px 1fr 32px;gap:10px;align-items:center;font-size:11px;color:#a8b8d1}
+.bar-track{height:8px;border-radius:9px;background:#263550;overflow:hidden}.bar-fill{height:100%;border-radius:9px;background:linear-gradient(90deg,#6d8cff,#54d6d0);width:0}
+.toast{position:fixed;right:22px;bottom:22px;max-width:360px;background:#1b2a45;border:1px solid #40577c;color:#eaf1ff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;z-index:5}
+@media(max-width:1050px){.metrics{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .app{grid-template-columns:1fr}.sidebar{position:static;padding:13px 14px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}
+ .brand{padding:0 3px}.nav-label,.side-bottom{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto;padding:9px 11px}.nav-icon{display:none}
+ main{padding:21px 14px 36px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}
+ h1{font-size:23px}.metrics{gap:9px}.metric{padding:14px}.metric-value{font-size:25px}
+ .form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.detail-grid{grid-template-columns:repeat(2,1fr)}
+ .panel-head{padding:15px 15px 10px}.panel-body{padding:0 15px 14px}
 }
-
-h1 { margin-bottom: 5px; }
-
-.muted { color: #667085; font-size: 14px; }
-
-.panel {
-    background: white;
-    border: 1px solid #dde1e8;
-    border-radius: 10px;
-    padding: 18px;
-    margin: 16px 0;
-}
-
-label {
-    display: inline-block;
-    margin: 8px 14px 8px 0;
-    font-size: 14px;
-}
-
-input[type=text] {
-    width: 260px;
-    padding: 8px;
-    border: 1px solid #cbd0da;
-    border-radius: 5px;
-}
-
-button {
-    padding: 9px 18px;
-    background: #2f5bea;
-    color: white;
-    border: 0;
-    border-radius: 6px;
-    cursor: pointer;
-}
-
-button:hover { background: #2045bd; }
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 14px;
-}
-
-th, td {
-    text-align: left;
-    padding: 9px;
-    border-bottom: 1px solid #e6e9ef;
-    vertical-align: top;
-}
-
-th { background: #eef0f4; }
-
-tr.click { cursor: pointer; }
-tr.click:hover { background: #f2f5ff; }
-
-.cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 15px 0;
-}
-
-.card {
-    background: #f8f9fc;
-    border: 1px solid #dde1e8;
-    border-radius: 8px;
-    padding: 12px 18px;
-    min-width: 120px;
-}
-
-.card b {
-    display: block;
-    font-size: 23px;
-    margin-bottom: 4px;
-}
-
-.step {
-    display: inline-block;
-    padding: 5px 11px;
-    margin: 3px;
-    border-radius: 15px;
-    background: #e6e9ef;
-    font-size: 13px;
-}
-
-.step.cur {
-    background: #2f5bea;
-    color: white;
-}
-
-.sev {
-    padding: 3px 9px;
-    border-radius: 12px;
-    color: white;
-    font-size: 12px;
-    text-transform: uppercase;
-}
-
-.sev-critical { background: #b42318; }
-.sev-high { background: #dc6803; }
-.sev-medium { background: #b58900; }
-.sev-low { background: #667085; }
-
-.err { color: #b42318; }
 </style>
 </head>
-
 <body>
-<div class="wrap">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">A</div>
+      <div><div class="brand-name">AutoTestAI</div><div class="brand-sub">API quality console</div></div>
+    </div>
+    <div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-view="overview"><span class="nav-icon">▦</span>Overview</button>
+        <button data-view="newrun"><span class="nav-icon">＋</span>New test run</button>
+        <button data-view="history"><span class="nav-icon">◷</span>Run history</button>
+        <button data-view="findings"><span class="nav-icon">⚑</span>Bug analysis</button>
+        <button data-view="reports"><span class="nav-icon">▤</span>Reports</button>
+      </nav>
+    </div>
+    <div class="side-bottom">
+      <div class="online"><span class="dot"></span><span>Dashboard connected</span></div>
+      <div class="side-note">Local API testing workspace<br>Runs are loaded from backend history.</div>
+    </div>
+  </aside>
 
-<h1>AutoTestAI</h1>
-<p class="muted">Multi-Agent API Testing Platform</p>
+  <main>
+    <header class="topbar">
+      <div>
+        <div class="eyebrow">AI-powered quality assurance</div>
+        <h1 id="page-title">Testing overview</h1>
+        <div class="subtitle" id="page-subtitle">Monitor API test runs, findings and execution health.</div>
+      </div>
+      <div class="top-actions">
+        <div class="api-pill"><span class="dot"></span> <span>Backend status</span></div>
+        <button class="primary" id="top-new">＋ Start a test run</button>
+      </div>
+    </header>
 
-<div class="panel">
-    <h2>Start New Test Run</h2>
+    <section class="view active" id="view-overview">
+      <div class="grid metrics">
+        <article class="panel metric" style="--accent:#9bb0ff;--glow:#6d8cff"><div class="metric-top"><span>Total test runs</span><span class="metric-icon">◷</span></div><div class="metric-value" id="m-runs">—</div><div class="metric-foot">Saved run history</div></article>
+        <article class="panel metric" style="--accent:#62dfb6;--glow:#42c99a"><div class="metric-top"><span>Tests executed</span><span class="metric-icon">✓</span></div><div class="metric-value" id="m-tests">—</div><div class="metric-foot">Latest completed run</div></article>
+        <article class="panel metric" style="--accent:#ff9aa7;--glow:#ff7185"><div class="metric-top"><span>Findings detected</span><span class="metric-icon">⚑</span></div><div class="metric-value" id="m-bugs">—</div><div class="metric-foot">Latest completed run</div></article>
+        <article class="panel metric" style="--accent:#70d9dc;--glow:#54d6d0"><div class="metric-top"><span>Execution errors</span><span class="metric-icon">!</span></div><div class="metric-value" id="m-errors">—</div><div class="metric-foot">Latest completed run</div></article>
+      </div>
 
-    <label>
-        Spec URL
-        <input type="text" id="spec"
-        value="http://localhost:9000/openapi.json">
-    </label>
+      <div class="grid two-col">
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">Recent test runs</div><div class="panel-desc">Select a run to inspect its details.</div></div><button class="ghost" data-go="history">View all</button></div>
+          <div class="panel-body table-wrap"><table><thead><tr><th>Run ID</th><th>Status</th><th>Stage</th><th>Tests</th></tr></thead><tbody id="recent-runs"></tbody></table></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><div><div class="panel-title">Latest run snapshot</div><div class="panel-desc" id="snapshot-label">Waiting for run data</div></div></div>
+          <div class="panel-body">
+            <div class="mini-bars" id="snapshot-bars">
+              <div class="empty"><strong>No completed run selected</strong>Start a test run or select one from history.</div>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Latest findings</div><div class="panel-desc">Issues reported by the selected completed run.</div></div><button class="ghost" data-go="findings">Open bug analysis</button></div>
+        <div class="panel-body table-wrap"><table><thead><tr><th>Finding</th><th>Severity</th><th>Endpoint</th><th>Issue</th></tr></thead><tbody id="overview-bugs"></tbody></table></div>
+      </section>
+    </section>
 
-    <label>
-        Base URL
-        <input type="text" id="base"
-        value="http://localhost:9000">
-    </label>
+    <section class="view" id="view-newrun">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Configure a new test run</div><div class="panel-desc">Provide the OpenAPI specification and target API address.</div></div></div>
+        <div class="panel-body">
+          <form id="run-form">
+            <div class="form-grid">
+              <div class="field full"><label for="spec">OPENAPI SPECIFICATION URL</label><input id="spec" type="url" value="http://localhost:9000/openapi.json" required></div>
+              <div class="field full"><label for="base">TARGET API BASE URL</label><input id="base" type="url" value="http://localhost:9000" required></div>
+            </div>
+            <div class="checks">
+              <label class="check"><input type="checkbox" id="llm" checked> Enable LLM test generation</label>
+              <label class="check"><input type="checkbox" id="anom"> Enable anomaly detection (slower)</label>
+            </div>
+            <div class="form-actions"><button class="primary" id="start" type="submit">▶ Start test run</button><span class="message" id="run-message">Your run will appear in Run history.</span></div>
+          </form>
+        </div>
+      </section>
+      <section class="panel" style="margin-top:16px">
+        <div class="panel-head"><div><div class="panel-title">What happens next?</div><div class="panel-desc">AutoTestAI pipeline</div></div></div>
+        <div class="steps">
+          <span class="step">Analyze API</span><span class="step">Generate tests</span><span class="step">Execute tests</span><span class="step">Detect bugs</span><span class="step">Explain findings</span><span class="step">Anomaly analysis</span><span class="step">Generate report</span>
+        </div>
+      </section>
+    </section>
 
-    <br>
+    <section class="view" id="view-history">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Run history</div><div class="panel-desc">Completed and in-progress runs saved by the backend.</div></div><button class="ghost" id="history-refresh">↻ Refresh</button></div>
+        <div class="panel-body table-wrap"><table><thead><tr><th>Run ID</th><th>Status</th><th>Current stage</th><th>Tests</th><th>Findings</th><th>Action</th></tr></thead><tbody id="all-runs"></tbody></table></div>
+      </section>
+    </section>
 
-    <label>
-        <input type="checkbox" id="llm" checked>
-        Use LLM
-    </label>
+    <section class="view" id="view-findings">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Bug analysis</div><div class="panel-desc" id="findings-label">Choose a completed run to view its findings.</div></div><div class="toolbar"><input type="text" id="bug-search" placeholder="Search findings..."><select id="severity-filter" class="ghost" aria-label="Filter severity"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></div></div>
+        <div class="panel-body table-wrap"><table><thead><tr><th>ID</th><th>Severity</th><th>Endpoint</th><th>Issue</th><th>Likely root cause</th></tr></thead><tbody id="all-bugs"></tbody></table></div>
+      </section>
+    </section>
 
-    <label>
-        <input type="checkbox" id="anom">
-        ML Anomaly Detection (slower)
-    </label>
+    <section class="view" id="view-reports">
+      <section class="panel">
+        <div class="panel-head"><div><div class="panel-title">Test reports</div><div class="panel-desc">Open the HTML report generated for a completed run.</div></div></div>
+        <div class="panel-body table-wrap"><table><thead><tr><th>Run ID</th><th>Status</th><th>Tests</th><th>Findings</th><th>Report</th></tr></thead><tbody id="report-runs"></tbody></table></div>
+      </section>
+    </section>
 
-    <button id="start">Start Run</button>
-    <span id="msg" class="muted"></span>
+    <section class="panel" id="selected-detail" style="margin-top:16px;display:none">
+      <div class="panel-head"><div><div class="panel-title" id="detail-title">Run details</div><div class="panel-desc" id="detail-desc"></div></div><a class="report-link" id="detail-report" target="_blank" rel="noopener" hidden>Open HTML report ↗</a></div>
+      <div class="steps" id="detail-steps"></div>
+      <div class="progress-line"><span id="progress-fill"></span></div>
+      <div class="grid detail-grid">
+        <div class="panel detail-stat"><div class="n" id="d-endpoints">—</div><div class="l">Endpoints</div></div>
+        <div class="panel detail-stat"><div class="n" id="d-tests">—</div><div class="l">Tests</div></div>
+        <div class="panel detail-stat"><div class="n" id="d-mismatch">—</div><div class="l">Mismatches</div></div>
+        <div class="panel detail-stat"><div class="n" id="d-bugs">—</div><div class="l">Findings</div></div>
+        <div class="panel detail-stat"><div class="n" id="d-errors">—</div><div class="l">Execution errors</div></div>
+      </div>
+      <div class="panel-body"><div class="message" id="detail-error"></div></div>
+    </section>
+  </main>
 </div>
-
-<div class="panel">
-    <h2>Previous Runs</h2>
-    <table id="runs"></table>
-</div>
-
-<div class="panel" id="detail" hidden>
-    <h2 id="dtitle"></h2>
-
-    <div id="steps"></div>
-    <p class="err" id="err"></p>
-
-    <div class="cards" id="summary"></div>
-
-    <p>
-        <a id="report" target="_blank" hidden>
-            Open Full HTML Report
-        </a>
-    </p>
-
-    <h3>Detected Bugs</h3>
-    <table id="bugs"></table>
-</div>
-
-</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-const STEPS = [
-    "analyze", "generate", "execute",
-    "detect", "explain", "anomaly", "finish"
-];
+"use strict";
+const STEPS=["analyze","generate","execute","detect","explain","anomaly","finish","report"];
+const $=id=>document.getElementById(id);
+let runs=[],selectedRun=null,selectedBugs=[],refreshBusy=false,toastTimer=null;
 
-const $ = id => document.getElementById(id);
-
-let selected = null;
-let bugsFor = null;
-
-function el(tag, text, cls) {
-    const e = document.createElement(tag);
-
-    if (text !== undefined) {
-        e.textContent = text;
-    }
-
-    if (cls) {
-        e.className = cls;
-    }
-
-    return e;
+function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined&&text!==null)n.textContent=String(text);if(cls)n.className=cls;return n;}
+function showToast(message){const t=$("toast");t.textContent=message;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",3500);}
+function statusBadge(status){const s=String(status||"unknown").toLowerCase();const b=node("span",null,"status "+(s==="done"?"done":s==="running"?"running":s==="failed"?"failed":""));b.append(node("span",null,"status-dot"),document.createTextNode(s));return b;}
+function severityBadge(severity){const s=String(severity||"unknown").toLowerCase();return node("span",s,"severity "+s);}
+function emptyRow(tbody,cols,message){tbody.replaceChildren();const tr=node("tr"),td=node("td",message,"empty");td.colSpan=cols;tr.append(td);tbody.append(tr);}
+async function api(path,options){const response=await fetch(path,options);if(!response.ok){let detail="HTTP "+response.status;try{const body=await response.json();detail=body.detail||detail;}catch(_){}throw new Error(detail);}return response.json();}
+function getSummary(run){return run&&run.summary?run.summary:{};}
+function summaryValue(run,key){const s=getSummary(run);return s[key]??"—";}
+function runTests(run){return summaryValue(run,"tests");}
+function runBugs(run){return summaryValue(run,"bugs");}
+function setView(name){
+ document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.view===name));
+ const titles={overview:["Testing overview","Monitor API test runs, findings and execution health."],newrun:["Start a new test run","Configure the API target and choose the testing agents."],history:["Run history","Browse previous and active test executions."],findings:["Bug analysis","Inspect reported issues and likely root causes."],reports:["Test reports","Access generated HTML reports for completed runs."]};
+ $("page-title").textContent=titles[name][0];$("page-subtitle").textContent=titles[name][1];
 }
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.go)));
+$("top-new").addEventListener("click",()=>setView("newrun"));
 
-async function api(path, opts) {
-    const response = await fetch(path, opts);
-
-    if (!response.ok) {
-        let message = response.status;
-
-        try {
-            message = (await response.json()).detail || message;
-        } catch (e) {}
-
-        throw new Error(message);
-    }
-
-    return response.json();
+function renderRunRow(run,includeAction=false){
+ const tr=node("tr",null,includeAction?"":"clickable");
+ if(!includeAction)tr.addEventListener("click",()=>selectRun(run.run_id));
+ const id=node("td",run.run_id,"mono");tr.append(id);
+ const st=node("td");st.append(statusBadge(run.status));tr.append(st);
+ tr.append(node("td",run.step||"—"));
+ if(includeAction){tr.append(node("td",runTests(run)));tr.append(node("td",runBugs(run)));const act=node("td");const btn=node("button","View","ghost");btn.addEventListener("click",()=>selectRun(run.run_id));act.append(btn);tr.append(act);}
+ else tr.append(node("td",runTests(run)));
+ return tr;
 }
-
-$("start").onclick = async () => {
-    $("msg").textContent = "Starting...";
-
-    try {
-        const out = await api("/runs", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({
-                spec_url: $("spec").value,
-                base_url: $("base").value,
-                use_llm: $("llm").checked,
-                run_anomaly: $("anom").checked
-            })
-        });
-
-        selected = out.run_id;
-        bugsFor = null;
-
-        $("msg").textContent = "Run " + out.run_id + " started";
-
-    } catch (e) {
-        $("msg").textContent = "Error: " + e.message;
-    }
-
-    refresh();
-};
-
-async function showBugs(id) {
-    const bugs = await api("/runs/" + id + "/bugs");
-
-    const table = $("bugs");
-    table.replaceChildren();
-
-    const head = el("tr");
-
-    ["ID", "Severity", "Endpoint", "Issue", "Likely Root Cause"]
-        .forEach(h => head.append(el("th", h)));
-
-    table.append(head);
-
-    bugs.forEach(b => {
-        const tr = el("tr");
-
-        const sev = el("td");
-
-        sev.append(
-            el("span", b.severity, "sev sev-" + b.severity)
-        );
-
-        tr.append(
-            el("td", b.bug_id),
-            sev,
-            el("td", b.endpoint),
-            el("td", b.title),
-            el("td", b.root_cause)
-        );
-
-        table.append(tr);
-    });
+function renderRuns(){
+ const recent=$("recent-runs"),all=$("all-runs"),reports=$("report-runs");
+ recent.replaceChildren();all.replaceChildren();reports.replaceChildren();
+ if(!runs.length){emptyRow(recent,4,"No runs yet. Start your first API test run.");emptyRow(all,6,"No test runs found.");emptyRow(reports,5,"No reports available yet.");return;}
+ runs.slice(0,5).forEach(r=>recent.append(renderRunRow(r)));
+ runs.forEach(r=>all.append(renderRunRow(r,true)));
+ runs.forEach(r=>{
+  const tr=node("tr");tr.append(node("td",r.run_id,"mono"));const st=node("td");st.append(statusBadge(r.status));tr.append(st,node("td",runTests(r)),node("td",runBugs(r)));
+  const td=node("td");if(r.status==="done"){const a=node("a","Open report ↗","report-link");a.href="/runs/"+encodeURIComponent(r.run_id)+"/report";a.target="_blank";a.rel="noopener";td.append(a);}else td.append(node("span","Available when complete","message"));tr.append(td);reports.append(tr);
+ });
+ $("m-runs").textContent=runs.length;
+ const latest=runs.find(r=>r.status==="done")||runs[0];
+ if(latest){$("m-tests").textContent=runTests(latest);$("m-bugs").textContent=runBugs(latest);$("m-errors").textContent=summaryValue(latest,"execution_errors");}
+ else{$("m-tests").textContent="—";$("m-bugs").textContent="—";$("m-errors").textContent="—";}
 }
-
-async function showDetail(id) {
-    const run = await api("/runs/" + id);
-
-    $("detail").hidden = false;
-
-    $("dtitle").textContent =
-        "Run " + id + " (" + run.status + ")";
-
-    const steps = $("steps");
-    steps.replaceChildren();
-
-    STEPS.forEach(s => {
-        steps.append(
-            el("span", s, "step" + (s === run.step ? " cur" : ""))
-        );
-    });
-
-    $("err").textContent = run.error || "";
-
-    const summary = $("summary");
-    summary.replaceChildren();
-
-    if (run.summary) {
-        [
-            ["Endpoints", "endpoints"],
-            ["Tests", "tests"],
-            ["Mismatches", "status_mismatches"],
-            ["Bugs", "bugs"],
-            ["Errors", "execution_errors"]
-        ].forEach(([label, key]) => {
-            const card = el("div", undefined, "card");
-
-            card.append(
-                el("b", run.summary[key] ?? "-"),
-                document.createTextNode(label)
-            );
-
-            summary.append(card);
-        });
-    }
-
-    if (run.status === "done") {
-        $("report").href = "/runs/" + id + "/report";
-        $("report").hidden = false;
-
-        if (bugsFor !== id) {
-            bugsFor = id;
-            await showBugs(id);
-        }
-    } else {
-        $("report").hidden = true;
-        $("bugs").replaceChildren();
-        bugsFor = null;
-    }
+function renderBars(run){
+ const box=$("snapshot-bars");box.replaceChildren();
+ if(!run||!run.summary){box.append(node("div","No completed run selected.","empty"));return;}
+ const items=[["Endpoints",run.summary.endpoints],["Tests",run.summary.tests],["Mismatches",run.summary.status_mismatches],["Findings",run.summary.bugs],["Execution errors",run.summary.execution_errors]];
+ const max=Math.max(1,...items.map(x=>Number(x[1])||0));
+ items.forEach(([label,value])=>{
+  const row=node("div",null,"bar-row");row.append(node("span",label));const track=node("div",null,"bar-track"),fill=node("div",null,"bar-fill");fill.style.width=Math.max(0,Math.min(100,(Number(value)||0)/max*100))+"%";track.append(fill);row.append(track,node("strong",value??"—"));box.append(row);
+ });
 }
-
-async function refresh() {
-    try {
-        const list = await api("/runs");
-
-        const table = $("runs");
-        table.replaceChildren();
-
-        const head = el("tr");
-
-        ["Run ID", "Status", "Current Step"]
-            .forEach(h => head.append(el("th", h)));
-
-        table.append(head);
-
-        list.slice().reverse().forEach(r => {
-            const tr = el("tr", undefined, "click");
-
-            tr.onclick = () => {
-                selected = r.run_id;
-                bugsFor = null;
-                refresh();
-            };
-
-            tr.append(
-                el("td", r.run_id),
-                el("td", r.status),
-                el("td", r.step || "")
-            );
-
-            table.append(tr);
-        });
-
-        if (selected) {
-            await showDetail(selected);
-        }
-
-    } catch (e) {
-        $("msg").textContent =
-            "Cannot reach backend: " + e.message;
-    }
+function renderBugRows(tbody,bugs,cols){
+ tbody.replaceChildren();
+ if(!bugs.length){emptyRow(tbody,cols,"No findings are available for this run.");return;}
+ bugs.forEach(b=>{
+  const tr=node("tr");
+  tr.append(node("td",b.bug_id||b.id||"—","mono"));
+  const sev=node("td");sev.append(severityBadge(b.severity));tr.append(sev);
+  tr.append(node("td",b.endpoint||"—"),node("td",b.title||b.issue||"—"));
+  if(cols===5)tr.append(node("td",b.root_cause||"—"));
+  tbody.append(tr);
+ });
 }
-
-setInterval(refresh, 2000);
-refresh();
+async function selectRun(id){
+ selectedRun=id;try{
+  const run=await api("/runs/"+encodeURIComponent(id));const s=run.summary||{};
+  $("selected-detail").style.display="block";$("detail-title").textContent="Run "+id+" · "+(run.status||"unknown");
+  $("detail-desc").textContent="Current stage: "+(run.step||"—");
+  $("d-endpoints").textContent=s.endpoints??"—";$("d-tests").textContent=s.tests??"—";$("d-mismatch").textContent=s.status_mismatches??"—";$("d-bugs").textContent=s.bugs??"—";$("d-errors").textContent=s.execution_errors??"—";
+  $("detail-error").textContent=run.error||"";
+  const idx=STEPS.indexOf(run.step);$("detail-steps").replaceChildren();
+  STEPS.forEach((step,i)=>{const cls=i<idx?"step complete":i===idx?"step current":"step";$("detail-steps").append(node("span",step,cls));});
+  $("progress-fill").style.width=(run.status==="done"?100:Math.max(8,((Math.max(0,idx)+1)/STEPS.length)*100))+"%";
+  const report=$("detail-report");if(run.status==="done"){report.hidden=false;report.href="/runs/"+encodeURIComponent(id)+"/report";}else report.hidden=true;
+  if(run.status==="done"){
+   const bugs=await api("/runs/"+encodeURIComponent(id)+"/bugs");selectedBugs=Array.isArray(bugs)?bugs:[];renderBugRows($("overview-bugs"),selectedBugs,4);renderFindings();
+   $("snapshot-label").textContent="Run "+id;
+   renderBars(run);
+  }
+ }catch(e){showToast("Could not load run: "+e.message);}
+}
+function renderFindings(){
+ const q=$("bug-search").value.trim().toLowerCase(),sev=$("severity-filter").value.toLowerCase();
+ const filtered=selectedBugs.filter(b=>{
+  const hay=[b.bug_id,b.endpoint,b.title,b.root_cause,b.severity].join(" ").toLowerCase();
+  return (!q||hay.includes(q))&&(!sev||String(b.severity||"").toLowerCase()===sev);
+ });
+ $("findings-label").textContent=selectedRun?"Findings for run "+selectedRun+" · "+filtered.length+" shown":"Choose a completed run to view its findings.";
+ renderBugRows($("all-bugs"),filtered,5);
+}
+$("bug-search").addEventListener("input",renderFindings);$("severity-filter").addEventListener("change",renderFindings);
+async function refresh(){
+ if(refreshBusy)return;refreshBusy=true;
+ try{
+  const data=await api("/runs");runs=Array.isArray(data)?data.slice().sort((a,b)=>String(b.run_id).localeCompare(String(a.run_id))):[];
+  renderRuns();
+  if(selectedRun){const still=runs.find(r=>r.run_id===selectedRun);if(still)await selectRun(selectedRun);}
+  else{
+   const latest=runs.find(r=>r.status==="done");
+   if(latest){selectedRun=latest.run_id;await selectRun(selectedRun);}
+   else{renderBars(null);renderBugRows($("overview-bugs"),[],4);}
+  }
+ }catch(e){$("page-subtitle").textContent="Backend connection error: "+e.message;}
+ finally{refreshBusy=false;}
+}
+$("run-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("start"),msg=$("run-message");button.disabled=true;button.textContent="Starting…";msg.className="message";msg.textContent="Submitting test run…";
+ try{
+  const result=await api("/runs",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+   spec_url:$("spec").value.trim(),base_url:$("base").value.trim(),use_llm:$("llm").checked,run_anomaly:$("anom").checked
+  })});
+  selectedRun=result.run_id;msg.className="message success";msg.textContent="Run "+result.run_id+" started. Follow its progress in Run history.";
+  setView("history");showToast("Test run "+result.run_id+" started.");await refresh();
+ }catch(e){msg.className="message error";msg.textContent="Could not start run: "+e.message;}
+ finally{button.disabled=false;button.textContent="▶ Start test run";}
+});
+$("history-refresh").addEventListener("click",refresh);
+refresh();setInterval(refresh,3000);
 </script>
-
 </body>
 </html>

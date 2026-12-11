@@ -1,0 +1,25 @@
+{
+  "contamination": 0.05,
+  "baseline_file": "data\\anomaly_baseline.json",
+  "baseline_responses": 330,
+  "models_trained": 7,
+  "flagged": {
+    "T009": 0.691,
+    "T013": 0.716,
+    "T017": 0.621,
+    "T018": 0.864,
+    "T019": 0.864,
+    "T020": 0.765,
+    "T029": 0.669,
+    "T036": 0.714,
+    "T037": 0.714,
+    "T041": 0.66,
+    "T043": 0.66
+  },
+  "precision": 0.6363636363636364,
+  "recall": 0.35,
+  "f1": 0.45161290322580644,
+  "true_positives": 7,
+  "false_positives": 4,
+  "false_negatives": 13
+}
