@@ -2,7 +2,12 @@
 import httpx
 
 
-def get_llm(prompt, model="qwen2.5:3b", json_mode=False):
+def get_llm(
+    prompt: str,
+    model: str = "qwen2.5:3b",
+    json_mode: bool = False
+) -> str:
+
     payload = {
         "model": model,
         "messages": [

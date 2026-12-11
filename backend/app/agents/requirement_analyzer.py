@@ -92,7 +92,6 @@ def rules_from_description(description: str) -> list[Rule]:
     rules = []
 
     for sentence in re.split(r"(?<=\.)\s+", description):
-
         codes = re.findall(r"\b([2345]\d\d)\b", sentence)
 
         for code in codes:
@@ -109,7 +108,8 @@ def rules_from_description(description: str) -> list[Rule]:
 
 def analyze_endpoint(
     ep: Endpoint,
-    max_retries: int = 3
+    max_retries: int = 3,
+    use_llm: bool = True
 ) -> EndpointRequirements:
 
     print(f"\nAnalyzing {ep.method} {ep.path}")
@@ -119,8 +119,8 @@ def analyze_endpoint(
     llm_out = None
     last_error = ""
 
-    for attempt in range(1, max_retries + 1):
-
+    # Call the LLM only when enabled.
+    for attempt in range(1, (max_retries if use_llm else 0) + 1):
         full_prompt = prompt
 
         if last_error:
@@ -136,15 +136,12 @@ def analyze_endpoint(
                 json_mode=True
             )
 
-            llm_out = LLMOutput.model_validate(
-                json.loads(raw)
-            )
+            llm_out = LLMOutput.model_validate(json.loads(raw))
 
             print("LLM analysis successful")
             break
 
         except Exception as e:
-
             last_error = str(e)[:300]
 
             print(
@@ -152,10 +149,10 @@ def analyze_endpoint(
                 f"{last_error}"
             )
 
-    # Extract rules from OpenAPI description
+    # Extract rules from OpenAPI description.
     spec_rules = rules_from_description(ep.description)
 
-    # Remove duplicate rules
+    # Remove duplicate rules.
     seen = {
         (r.field, r.expected_status)
         for r in spec_rules
@@ -185,14 +182,17 @@ def analyze_endpoint(
 
 
 def analyze_all(
-    endpoints: list[Endpoint]
+    endpoints: list[Endpoint],
+    use_llm: bool = True
 ) -> list[EndpointRequirements]:
 
     results = []
 
     for ep in endpoints:
-
-        result = analyze_endpoint(ep)
+        result = analyze_endpoint(
+            ep,
+            use_llm=use_llm
+        )
 
         results.append(result)
 
