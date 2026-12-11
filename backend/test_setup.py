@@ -1,11 +1,10 @@
 
 from app.llm import get_llm
 
-llm = get_llm(json_mode=True)
-
-response = llm.invoke(
-    'Return JSON: {"status": "ok", "model": "working"}'
+response = get_llm(
+    prompt='Return JSON with status "ok" and model "working".',
+    json_mode=True
 )
 
 print("LLM Response:")
-print(response.content)
+print(response)

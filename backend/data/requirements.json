@@ -1,0 +1,295 @@
+[
+  {
+    "method": "POST",
+    "path": "/login",
+    "requires_auth": false,
+    "params": [
+      {
+        "name": "email",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "constraints": {}
+      },
+      {
+        "name": "password",
+        "location": "body",
+        "type": "string",
+        "required": true,
+        "constraints": {}
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Returns 401 for wrong credentials and 422 for invalid input.",
+        "expected_status": 401,
+        "source": "spec"
+      },
+      {
+        "field": null,
+        "rule": "Returns 401 for wrong credentials and 422 for invalid input.",
+        "expected_status": 422,
+        "source": "spec"
+      },
+      {
+        "field": "email",
+        "rule": "email must be a valid email address",
+        "expected_status": 422,
+        "source": "llm"
+      },
+      {
+        "field": "password",
+        "rule": "password must be at least 8 characters",
+        "expected_status": 422,
+        "source": "llm"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/products",
+    "requires_auth": false,
+    "params": [
+      {
+        "name": "limit",
+        "location": "query",
+        "type": "integer",
+        "required": false,
+        "constraints": {
+          "default": 10
+        }
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Returns 422 for invalid limit.",
+        "expected_status": 422,
+        "source": "spec"
+      },
+      {
+        "field": "limit",
+        "rule": "limit must be a positive integer (1 or more)",
+        "expected_status": 422,
+        "source": "llm"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/products/{product_id}",
+    "requires_auth": false,
+    "params": [
+      {
+        "name": "product_id",
+        "location": "path",
+        "type": "integer",
+        "required": true,
+        "constraints": {}
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Returns 404 if the product does not exist.",
+        "expected_status": 404,
+        "source": "spec"
+      },
+      {
+        "field": "product_id",
+        "rule": "product must exist",
+        "expected_status": 404,
+        "source": "llm"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/cart",
+    "requires_auth": true,
+    "params": [
+      {
+        "name": "authorization",
+        "location": "header",
+        "type": "string",
+        "required": false,
+        "constraints": {}
+      },
+      {
+        "name": "product_id",
+        "location": "body",
+        "type": "integer",
+        "required": true,
+        "constraints": {}
+      },
+      {
+        "name": "quantity",
+        "location": "body",
+        "type": "integer",
+        "required": true,
+        "constraints": {}
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Requires Bearer token (401 if missing).",
+        "expected_status": 401,
+        "source": "spec"
+      },
+      {
+        "field": null,
+        "rule": "product_id must exist (404 otherwise).",
+        "expected_status": 404,
+        "source": "spec"
+      },
+      {
+        "field": null,
+        "rule": "quantity must be at least 1 and not exceed product stock (400 otherwise).",
+        "expected_status": 400,
+        "source": "spec"
+      },
+      {
+        "field": "quantity",
+        "rule": "quantity must be at least 1 and not exceed product stock",
+        "expected_status": 400,
+        "source": "llm"
+      },
+      {
+        "field": "product_id",
+        "rule": "product must exist",
+        "expected_status": 404,
+        "source": "llm"
+      },
+      {
+        "field": "authorization",
+        "rule": "missing token is rejected",
+        "expected_status": 401,
+        "source": "llm"
+      }
+    ]
+  },
+  {
+    "method": "DELETE",
+    "path": "/cart/{product_id}",
+    "requires_auth": true,
+    "params": [
+      {
+        "name": "product_id",
+        "location": "path",
+        "type": "integer",
+        "required": true,
+        "constraints": {}
+      },
+      {
+        "name": "authorization",
+        "location": "header",
+        "type": "string",
+        "required": false,
+        "constraints": {}
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Returns 404 if the item is not in the cart.",
+        "expected_status": 404,
+        "source": "spec"
+      },
+      {
+        "field": "product_id",
+        "rule": "item must exist in cart",
+        "expected_status": 404,
+        "source": "llm"
+      },
+      {
+        "field": "authorization",
+        "rule": "missing token is rejected",
+        "expected_status": 401,
+        "source": "llm"
+      }
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/orders",
+    "requires_auth": true,
+    "params": [
+      {
+        "name": "authorization",
+        "location": "header",
+        "type": "string",
+        "required": false,
+        "constraints": {}
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Returns 400 if the cart is empty.",
+        "expected_status": 400,
+        "source": "spec"
+      },
+      {
+        "field": "authorization",
+        "rule": "missing token is rejected",
+        "expected_status": 401,
+        "source": "llm"
+      }
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/orders/{order_id}",
+    "requires_auth": true,
+    "params": [
+      {
+        "name": "order_id",
+        "location": "path",
+        "type": "string",
+        "required": true,
+        "constraints": {}
+      },
+      {
+        "name": "authorization",
+        "location": "header",
+        "type": "string",
+        "required": false,
+        "constraints": {}
+      }
+    ],
+    "rules": [
+      {
+        "field": null,
+        "rule": "Users can only view their own orders (403 otherwise).",
+        "expected_status": 403,
+        "source": "spec"
+      },
+      {
+        "field": null,
+        "rule": "Returns 404 if order does not exist.",
+        "expected_status": 404,
+        "source": "spec"
+      },
+      {
+        "field": "order_id",
+        "rule": "order must exist",
+        "expected_status": 404,
+        "source": "llm"
+      },
+      {
+        "field": "authorization",
+        "rule": "missing token is rejected",
+        "expected_status": 401,
+        "source": "llm"
+      },
+      {
+        "field": "order_id",
+        "rule": "user must view own order",
+        "expected_status": 403,
+        "source": "llm"
+      }
+    ]
+  }
+]
