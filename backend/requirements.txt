@@ -1,0 +1,16 @@
+
+fastapi
+uvicorn[standard]
+httpx
+pytest
+pydantic
+langgraph
+langchain-ollama
+langchain-core
+chromadb
+scikit-learn
+pandas
+jinja2
+sqlalchemy
+playwright
+python-dotenv

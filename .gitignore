@@ -1,0 +1,33 @@
+
+# ==================================
+# AutoTestAI - Git Ignore File
+# ==================================
+
+# Python virtual environment
+backend/venv/
+venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Database files
+*.db
+*.sqlite3
+
+# ChromaDB vector database
+chroma_db/
+
+# Logs
+*.log
+
+# VS Code workspace settings
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
